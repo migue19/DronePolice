@@ -104,13 +104,6 @@
                                                     <segue destination="LPC-k0-suB" kind="show" id="jpJ-Rc-0qI"/>
                                                 </connections>
                                             </button>
-                                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="img_durango" translatesAutoresizingMaskIntoConstraints="NO" id="2Gy-6R-jXm">
-                                                <rect key="frame" x="45" y="442.5" width="60" height="70"/>
-                                                <constraints>
-                                                    <constraint firstAttribute="width" constant="60" id="QRA-rt-Gng"/>
-                                                    <constraint firstAttribute="height" constant="70" id="r42-SQ-bDC"/>
-                                                </constraints>
-                                            </imageView>
                                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="img_drone" translatesAutoresizingMaskIntoConstraints="NO" id="l5a-b8-r5g">
                                                 <rect key="frame" x="215" y="459.5" width="150" height="53"/>
                                                 <constraints>
@@ -129,10 +122,8 @@
                                             <constraint firstItem="7YW-4H-37Y" firstAttribute="centerY" secondItem="xUv-K2-cwE" secondAttribute="centerY" constant="-200" id="gzF-Wq-job"/>
                                             <constraint firstItem="BOv-q0-5pI" firstAttribute="centerX" secondItem="xUv-K2-cwE" secondAttribute="centerX" id="hpD-HZ-JQq"/>
                                             <constraint firstItem="6iN-ru-3ND" firstAttribute="top" secondItem="BOv-q0-5pI" secondAttribute="bottom" constant="150" id="iwI-sq-k24"/>
-                                            <constraint firstItem="6iN-ru-3ND" firstAttribute="top" secondItem="2Gy-6R-jXm" secondAttribute="bottom" constant="5" id="mTY-Pw-2fV"/>
                                             <constraint firstItem="7YW-4H-37Y" firstAttribute="centerX" secondItem="xUv-K2-cwE" secondAttribute="centerX" id="qqG-I5-nwI"/>
                                             <constraint firstAttribute="trailing" secondItem="MPr-EQ-Htk" secondAttribute="trailing" constant="20" id="sov-7k-r3z"/>
-                                            <constraint firstItem="2Gy-6R-jXm" firstAttribute="leading" secondItem="xUv-K2-cwE" secondAttribute="leading" constant="45" id="ytf-gg-8gh"/>
                                         </constraints>
                                     </view>
                                 </subviews>
@@ -1870,7 +1861,6 @@
         <image name="iconoeliminar_usuario" width="50" height="50"/>
         <image name="icperfiles" width="25" height="25"/>
         <image name="img_drone" width="242" height="53"/>
-        <image name="img_durango" width="100" height="140"/>
         <image name="img_main_logo" width="360" height="126"/>
         <image name="menu" width="22" height="22"/>
         <image name="profile" width="16" height="16"/>

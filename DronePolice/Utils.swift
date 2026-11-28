@@ -13,8 +13,8 @@ class Utils {
     var settingsDAO = SettingsDAO()
     
     let colorPrincipal: UIColor = UIColor.init(red: 45/255.0, green: 69/255.0, blue: 134/255.0, alpha: 1)
-    let colorBackground: UIColor = UIColor.init(red: 41/255.0, green: 52/255.0, blue: 89/255.0, alpha: 1)
-    let colorDegradado: UIColor = UIColor.init(red: 86/255.0, green: 102/255.0, blue: 148/255.0, alpha: 1)
+    let colorBackground: UIColor = UIColor.init(red: 28/255.0, green: 43/255.0, blue: 74/255.0, alpha: 1) // Marino #1C2B4A
+    let colorDegradado: UIColor = UIColor.init(red: 79/255.0, green: 109/255.0, blue: 150/255.0, alpha: 1) // Acero #4F6D96
     
     let colorCellGris: UIColor = UIColor.white
     
