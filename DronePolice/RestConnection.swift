@@ -51,14 +51,28 @@ class RestConnection{
             HTTPHeaders.acceptJson
         ])
         
-        connectionLayer.connectionRequest(url: url, method: method, headers: headers, data: nil) { data, respString in
-            guard let data = data else {
-                completion(nil, respString)
+        connectionLayer.connectionRequest(url: url, method: method, headers: headers, data: nil) { data, error, _ in
+            if let message = RestConnection.errorMessage(error, data: data) {
+                completion(nil, message)
                 return
             }
-            let image = UIImage(data: data)
-            completion(image, nil)
+            completion(data.flatMap(UIImage.init(data:)), nil)
         }
+    }
+
+    /// Traduce el error de ConnectionLayer 1.x al texto que espera RestService.
+    /// En 4xx/5xx usa el mensaje `error` que manda el backend, si viene.
+    static func errorMessage(_ error: Error?, data: Data?) -> String? {
+        guard let error = error else { return nil }
+        if let data = data,
+           let body = try? JSONDecoder().decode(GenericError.self, from: data),
+           !body.error.isEmpty {
+            return body.error
+        }
+        if (error as NSError).domain == NSURLErrorDomain {
+            return "Error de conexion"
+        }
+        return error.localizedDescription
     }
     
     
@@ -89,9 +103,9 @@ class RestConnection{
             HTTPHeaders.acceptJson
         ])
         
-        connectionLayer.connectionRequest(url: url, method: method, headers: headers, parameters: body) { data, respString in
-            guard let data = data else {
-                completion(nil, respString)
+        connectionLayer.connectionRequest(url: url, method: method, headers: headers, parameters: body) { data, error in
+            if let message = RestConnection.errorMessage(error, data: data) {
+                completion(nil, message)
                 return
             }
             completion(data, nil)
@@ -108,9 +122,9 @@ class RestConnection{
             HTTPHeaders.contentTypeJson,
             HTTPHeaders.acceptJson
         ])
-        connectionLayer.connectionRequest(url: url, method: method, headers: headers, data: nil) { data, respString in
-            guard let data = data else {
-                completion(nil, respString)
+        connectionLayer.connectionRequest(url: url, method: method, headers: headers, data: nil) { data, error, _ in
+            if let message = RestConnection.errorMessage(error, data: data) {
+                completion(nil, message)
                 return
             }
             completion(data, nil)

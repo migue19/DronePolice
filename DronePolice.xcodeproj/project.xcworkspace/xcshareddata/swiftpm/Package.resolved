@@ -1,5 +1,5 @@
 {
-  "originHash" : "710ec058761dfd81e5fbbfa711a7fba87a57315cde68da8582d483873829f73a",
+  "originHash" : "e63ce95a3dc1d2a1cc8eb44411e711205c354ee72089e1c1efeac448708e2269",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -26,6 +26,15 @@
       "state" : {
         "revision" : "a972daac82d449d58ab119e91c68153e29ddac33",
         "version" : "3.0.0"
+      }
+    },
+    {
+      "identity" : "connectionlayer",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/migue19/ConnectionLayer",
+      "state" : {
+        "revision" : "67d00dcb87e33a6322465de6c1ed6d75c4fbaff4",
+        "version" : "1.1.0"
       }
     },
     {

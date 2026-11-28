@@ -640,7 +640,7 @@
 				ADCD08FB1B69E58A18F6687D /* XCRemoteSwiftPackageReference "lottie-spm" */,
 				AAB0C50C9F1E2F3FD3AA2E6C /* XCRemoteSwiftPackageReference "SwiftMessages" */,
 				74EE29B944E1F7E3E3038162 /* XCRemoteSwiftPackageReference "NutUtils" */,
-				0B25565F8C47EA0A87D4F69A /* XCLocalSwiftPackageReference "ConnectionLayer" */,
+				E6D03AAB66980AF4D1D054DF /* XCRemoteSwiftPackageReference "ConnectionLayer" */,
 			);
 			productRefGroup = 7DAD18C81ED439B2009B37E5 /* Products */;
 			projectDirPath = "";
@@ -940,13 +940,6 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCLocalSwiftPackageReference section */
-		0B25565F8C47EA0A87D4F69A /* XCLocalSwiftPackageReference "ConnectionLayer" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/ConnectionLayer;
-		};
-/* End XCLocalSwiftPackageReference section */
-
 /* Begin XCRemoteSwiftPackageReference section */
 		1AEABD440FD869401F01C568 /* XCRemoteSwiftPackageReference "ios-maps-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -1012,6 +1005,14 @@
 				minimumVersion = 19.0.0;
 			};
 		};
+		E6D03AAB66980AF4D1D054DF /* XCRemoteSwiftPackageReference "ConnectionLayer" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/migue19/ConnectionLayer";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.1.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -1047,6 +1048,7 @@
 		};
 		5ED8F57FDF554CF3EE162CEA /* ConnectionLayer */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = E6D03AAB66980AF4D1D054DF /* XCRemoteSwiftPackageReference "ConnectionLayer" */;
 			productName = ConnectionLayer;
 		};
 		7C94E9FC76914A3883F5E9D7 /* FacebookCore */ = {
