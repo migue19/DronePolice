@@ -18,7 +18,6 @@ import UserNotifications
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
     
     static var sharedInstance = {
         return UIApplication.shared.delegate as? AppDelegate
@@ -50,23 +49,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         if AppDelegate.isFacebookConfigured {
             ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
         }
-        
-        let context = AppDelegate.viewContext
-        do{
-            let settings = try context.fetch(Settings.fetchRequest())
-            if settings.count > 0 {
-                let storyboard = UIStoryboard(name: "Main", bundle: nil)
-                let main = storyboard.instantiateViewController(withIdentifier: "TabBar") as! TabBarController
-                self.window?.rootViewController = main
-            } else {
-                let storyboard = UIStoryboard(name: "Main", bundle: nil)
-                let main = storyboard.instantiateViewController(withIdentifier: "StoryBoardStart")
-                self.window?.rootViewController = main
-            }
-        }
-        catch{
-            print("Error al obtener los Datos de la DB-> AppDelegate ")
-        }
+
+        // La ventana y la pantalla inicial las arma SceneDelegate.
         return true
     }
     
@@ -78,11 +62,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         print(userInfo)
     }
     
-    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
-        let handled = AppDelegate.isFacebookConfigured && ApplicationDelegate.shared.application(app, open: url, sourceApplication: options[UIApplication.OpenURLOptionsKey.sourceApplication] as? String, annotation: options[UIApplication.OpenURLOptionsKey.annotation])
-        return GIDSignIn.sharedInstance.handle(url) || handled
+    // MARK: - Escenas
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
     }
-    
+
     func applicationWillResignActive(_ application: UIApplication) {
         // Sent when the application is about to move from active to inactive state. This can occur for certain types of temporary interruptions (such as an incoming phone call or SMS message) or when the user quits the application and it begins the transition to the background state.
         // Use this method to pause ongoing tasks, disable timers, and invalidate graphics rendering callbacks. Games should use this method to pause the game.
