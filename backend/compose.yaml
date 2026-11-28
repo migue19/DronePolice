@@ -1,0 +1,41 @@
+# Proyecto Compose `dronepolice` en /opt/dronepolice del VPS compartido.
+# API sólo en loopback (Nginx hace de proxy); PostgreSQL sin puerto en el host.
+name: dronepolice
+
+services:
+  db:
+    image: postgres:17.9-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dronepolice
+      POSTGRES_USER: dronepolice
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dronepolice -d dronepolice"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    image: dronepolice-api:${API_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://dronepolice:${POSTGRES_PASSWORD}@db:5432/dronepolice
+      PUBLIC_URL: ${PUBLIC_URL:?Falta PUBLIC_URL en .env}
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/firebase.json
+    volumes:
+      - imagenes:/data/imagenes
+      # Cuenta de servicio de Firebase (la carga Miguel). Si no existe, la API arranca sin notificaciones.
+      - ./secrets:/run/secrets:ro
+    ports:
+      - "127.0.0.1:${API_PORT:-6020}:3000"
+
+volumes:
+  db:
+  imagenes:

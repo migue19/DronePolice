@@ -1,0 +1,20 @@
+{
+  "name": "dronepolice-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend de DronePolice: mismo contrato que dronpolice-core original",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "firebase-admin": "^13.0.2",
+    "pg": "^8.13.1"
+  }
+}

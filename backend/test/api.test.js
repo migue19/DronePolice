@@ -1,0 +1,178 @@
+// Pruebas del contrato con la app. Necesitan una base PostgreSQL vacía en TEST_DATABASE_URL.
+// Si no se define, se omiten (las pruebas reales corren con scripts/test-local.sh).
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import pg from 'pg';
+import { createApp, BASE } from '../src/app.js';
+
+const DB = process.env.TEST_DATABASE_URL;
+const skip = !DB && 'TEST_DATABASE_URL no definido';
+
+let pool, server, url;
+const boot = 'Basic ' + Buffer.from('start@dronpolice.com:tok_1234567890').toString('base64');
+const basic = (u, p) => 'Basic ' + Buffer.from(`${u}:${p}`).toString('base64');
+const md5 = (s) => crypto.createHash('md5').update(s).digest('hex');
+
+async function call(route, body = {}, auth = boot) {
+  const res = await fetch(url + BASE + route, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: auth },
+    body: JSON.stringify(body),
+  });
+  return { status: res.status, body: await res.json() };
+}
+
+before(async () => {
+  if (skip) return;
+  pool = new pg.Pool({ connectionString: DB });
+  await pool.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
+  await pool.query(fs.readFileSync(new URL('../src/schema.sql', import.meta.url), 'utf8'));
+  const app = createApp({
+    pool,
+    config: {
+      publicUrl: 'http://test', imagesDir: fs.mkdtempSync(path.join(os.tmpdir(), 'dp-')),
+      bootstrapUser: 'start@dronpolice.com', bootstrapToken: 'tok_1234567890',
+    },
+  });
+  await new Promise((r) => { server = app.listen(0, r); });
+  url = `http://127.0.0.1:${server.address().port}`;
+});
+
+after(async () => {
+  if (skip) return;
+  server.close();
+  await pool.end();
+});
+
+const loc = { fecha: '2026-11-28', latitud: 19.04, longitud: -98.2 };
+let ana, beto; // { auth, qr }
+
+test('registro con correo, duplicado y login', { skip }, async () => {
+  const r = await call('/registro', {
+    email: 'ana@example.com', password: 'secreta1', nombre: 'Ana', apePaterno: 'López', apeMaterno: 'Ruiz',
+    numCel: '2221234567', idSocial: 'ana@example.com', social: '', imei: 'IMEI-ANA', ...loc,
+  });
+  assert.equal(r.body.estatus, 1);
+  assert.equal(typeof r.body.token, 'string');
+  assert.equal(r.body.error, undefined, 'RegisterResponse falla si `error` viene con valor');
+
+  const dup = await call('/registro', { email: 'ANA@example.com', password: 'otra123', idSocial: 'x', ...loc });
+  assert.equal(dup.body.estatus, 0);
+
+  const bad = await call('/acceso', { email: 'ana@example.com', password: md5('mal'), imei: 'IMEI-ANA', ...loc });
+  assert.equal(bad.body.estatus, 0);
+  assert.ok(bad.body.error);
+
+  const login = await call('/acceso', { email: 'ana@example.com', password: md5('secreta1'), imei: 'IMEI-ANA', ...loc });
+  assert.equal(login.body.estatus, 1);
+  assert.equal(login.body.nombre, 'Ana López Ruiz');
+  ana = { auth: basic('ana@example.com', login.body.token) };
+
+  // La sesión del registro sigue viva (varios dispositivos).
+  const otra = await call('/generarCodigo', loc, basic('ana@example.com', r.body.token));
+  assert.equal(otra.body.estatus, 0);
+});
+
+test('registro social crea y luego inicia sesión', { skip }, async () => {
+  const req = { email: 'beto@example.com', nombre: 'Beto', apePaterno: 'Díaz', apeMaterno: '', idSocial: 'G-123',
+    social: 'google', imei: 'IMEI-BETO', ...loc };
+  const a = await call('/registro', req);
+  assert.equal(a.body.estatus, 1);
+  const b = await call('/registro', req);
+  assert.equal(b.body.estatus, 1);
+  assert.notEqual(a.body.token, b.body.token);
+  beto = { auth: basic('G-123', b.body.token) };
+});
+
+test('rechaza credenciales inválidas', { skip }, async () => {
+  const r = await call('/obtenerDireccion', loc, basic('ana@example.com', 'token-falso'));
+  assert.equal(r.status, 401);
+  assert.equal(r.body.estatus, 0);
+  const b = await call('/obtenerDireccion', loc); // credencial de arranque no basta
+  assert.equal(b.status, 401);
+});
+
+test('estados', { skip }, async () => {
+  const r = await call('/estados');
+  assert.equal(r.body.estatus, 1);
+  assert.equal(r.body.estados.length, 32);
+  assert.deepEqual(r.body.estados[20], { estadoid: 21, nombre: 'Puebla' });
+});
+
+test('registro de dispositivo no borra un token FCM con uno vacío', { skip }, async () => {
+  assert.equal((await call('/registroDispositivo', { imei: 'IMEI-BETO', tokenDispositivo: 'fcm-beto', ...loc }, beto.auth)).body.estatus, 1);
+  assert.equal((await call('/registroDispositivo', { imei: 'IMEI-BETO', tokenDispositivo: '', ...loc }, beto.auth)).body.estatus, 1);
+  const { rows } = await pool.query("SELECT fcm_token FROM dispositivos WHERE imei = 'IMEI-BETO'");
+  assert.equal(rows[0].fcm_token, 'fcm-beto');
+});
+
+test('direcciones: alta, lista, edición, baja y aislamiento', { skip }, async () => {
+  const direccion = { identificador: 'Casa', telefono: '222', referencia: 'Portón negro', calle: 'Reforma', noExt: '10',
+    noInt: '', colonia: 'Centro', latitud: 19.04, longitud: -98.2, municipio: 'Puebla', estadoId: 21, cp: '72000', pais: 'México' };
+  assert.equal((await call('/agregarDireccion', { ...loc, direccion }, ana.auth)).body.estatus, 1);
+
+  let list = await call('/obtenerDireccion', loc, ana.auth);
+  assert.equal(list.body.estatus, 1);
+  assert.equal(list.body.direccion.length, 1);
+  const d = list.body.direccion[0];
+  for (const k of ['identificador', 'cp', 'direccionid']) assert.notEqual(d[k], null, `${k} no puede ser null`);
+
+  const edit = await call('/actualizarDireccion', { ...loc, direccion: { ...direccion, direccionid: d.direccionid, calle: 'Juárez' }, eliminar: false }, ana.auth);
+  assert.equal(edit.body.estatus, 1);
+  assert.equal((await call('/obtenerDireccion', loc, ana.auth)).body.direccion[0].calle, 'Juárez');
+
+  const ajena = await call('/actualizarDireccion', { ...loc, direccion: { direccionid: d.direccionid }, eliminar: true }, beto.auth);
+  assert.equal(ajena.body.estatus, 0);
+  assert.deepEqual((await call('/obtenerDireccion', loc, beto.auth)).body.direccion, []);
+
+  const del = await call('/actualizarDireccion', { ...loc, direccion: { direccionid: d.direccionid }, eliminar: true }, ana.auth);
+  assert.equal(del.body.estatus, 1);
+  list = await call('/obtenerDireccion', loc, ana.auth);
+  assert.deepEqual(list.body.direccion, []);
+});
+
+test('QR y red de miembros en ambos sentidos', { skip }, async () => {
+  const qr = await call('/generarCodigo', loc, beto.auth);
+  assert.equal(qr.body.estatus, 0, 'la app espera estatus 0 en generarCodigo');
+  assert.match(qr.body.qr, /^DP-/);
+
+  const self = await call('/agregarMiembro', { ...loc, qr: (await call('/generarCodigo', loc, ana.auth)).body.qr, tipo: 1 }, ana.auth);
+  assert.equal(self.body.estatus, 0);
+  assert.equal((await call('/agregarMiembro', { ...loc, qr: 'DP-nope', tipo: 1 }, ana.auth)).body.estatus, 0);
+
+  assert.equal((await call('/agregarMiembro', { ...loc, qr: qr.body.qr, tipo: 2 }, ana.auth)).body.estatus, 1);
+  const vecinosAna = await call('/miembrosVecinos', loc, ana.auth);
+  assert.deepEqual(vecinosAna.body.miembros.map((m) => m.nombre), ['Beto Díaz']);
+  const vecinosBeto = await call('/miembrosVecinos', loc, beto.auth);
+  assert.deepEqual(vecinosBeto.body.miembros.map((m) => m.nombre), ['Ana López Ruiz']);
+  assert.deepEqual((await call('/miembrosFamiliares', loc, ana.auth)).body.miembros, []);
+});
+
+test('botón de pánico y sospechoso con foto', { skip }, async () => {
+  const p = await call('/botonPanico', { ...loc, imei: 'IMEI-ANA' }, ana.auth);
+  assert.equal(p.body.estatus, 1);
+
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), crypto.randomBytes(500)]).toString('base64');
+  const s = await call('/botonSospechoso', { ...loc, comentarios: 'Auto rojo', fotografia: jpeg, latitudAlerta: 19.05, longitudAlerta: -98.21 }, ana.auth);
+  assert.equal(s.body.estatus, 1);
+  const { rows } = await pool.query('SELECT * FROM alertas ORDER BY id');
+  assert.equal(rows.length, 2);
+  assert.equal(rows[1].comentarios, 'Auto rojo');
+
+  // La foto se descarga con GET y Basic Auth.
+  const imgPath = new URL(rows[1].imagen).pathname;
+  const img = await fetch(url + imgPath, { headers: { Authorization: beto.auth } });
+  assert.equal(img.status, 200);
+  assert.equal(Buffer.from(await img.arrayBuffer()).toString('base64'), jpeg);
+  assert.equal((await fetch(url + imgPath)).status, 401);
+});
+
+test('eliminar miembro quita la relación en ambos sentidos', { skip }, async () => {
+  const id = (await call('/miembrosVecinos', loc, ana.auth)).body.miembros[0].id;
+  assert.equal((await call('/eliminarMiembro', { ...loc, id }, ana.auth)).body.estatus, 1);
+  assert.deepEqual((await call('/miembrosVecinos', loc, beto.auth)).body.miembros, []);
+});
