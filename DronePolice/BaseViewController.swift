@@ -7,6 +7,7 @@
 //
 
 import UIKit
+import NutUtils
 import SwiftMessages
 class BaseViewController: UIViewController {
     var tagsShowKeyboard = [100, 200 ,300]
@@ -50,9 +51,6 @@ class BaseViewController: UIViewController {
         config.interactiveHide = false
         config.preferredStatusBarStyle = .lightContent
         return config
-    }
-    @objc func dismissKeyboard() {
-        view.endEditing(true)
     }
     @objc func keyboardWillShow(notification: NSNotification) {
         if printKeyboardWillShow() {

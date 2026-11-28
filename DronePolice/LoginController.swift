@@ -7,14 +7,14 @@
 //
 
 import UIKit
-import CryptoSwift
 import FBSDKLoginKit
 import GoogleSignIn
 import FirebaseAuth
 import CoreLocation
-import Firebase
+import FirebaseCore
+import FirebaseMessaging
 
-class LoginController: BaseViewController,LoginButtonDelegate,GIDSignInDelegate,LocationServiceDelegate,UITextFieldDelegate{//, CLLocationManagerDelegate{
+class LoginController: BaseViewController,LoginButtonDelegate,LocationServiceDelegate,UITextFieldDelegate{//, CLLocationManagerDelegate{
     @IBOutlet weak var usuario: UITextField!
     @IBOutlet weak var contraseña: UITextField!
     @IBOutlet weak var fbButton: CustomButton!
@@ -34,7 +34,6 @@ class LoginController: BaseViewController,LoginButtonDelegate,GIDSignInDelegate,
         self.navigationController?.navigationBar.shadowImage = UIImage()
         self.navigationController?.navigationBar.isTranslucent = true
         self.navigationController?.view.backgroundColor = .clear
-        GIDSignIn.sharedInstance().delegate = self
         LocationService.sharedInstance.delegate = self
         self.setGradientBackground()
         self.setupViewResizerOnKeyboardShown()
@@ -91,16 +90,8 @@ class LoginController: BaseViewController,LoginButtonDelegate,GIDSignInDelegate,
                     Utils().alerta(context: self, title: "Error Firebase", mensaje: error.debugDescription)
                     return
                 }
-                var tokenfirebase = ""
-                InstanceID.instanceID().instanceID { (result, error) in
-                    if error != nil {
-                        print(error ?? "")
-                    }
-                    guard let tokenf = result?.token, tokenf != "" else {
-                        return
-                    }
-                    tokenfirebase = tokenf
-                }
+                // El registro del dispositivo espera a tener el token FCM; antes se mandaba vacío.
+                self.fetchFCMToken { tokenfirebase in
                 self.settingsDAO.insertUserInDB(idUser: self.usuario.text!, token: token!, estatus: estatus!, name: nombre, apePaterno: paterno, apeMaterno: materno, email: self.usuario.text!, urlImage: urlimage, imei: self.uuid)
                 RestService().RegisterDevice(latitud: self.latitud, longitud: self.longitud, imei: self.uuid,token: tokenfirebase, completionHandler: { (respose, error) in
                     self.hideHUD()
@@ -116,8 +107,22 @@ class LoginController: BaseViewController,LoginButtonDelegate,GIDSignInDelegate,
                     UIApplication.shared.windows.first?.rootViewController = vc
                     UIApplication.shared.windows.first?.makeKeyAndVisible()
                 })
+                }
             }
         })
+    }
+
+    /// Obtiene el token FCM y llama `completion` en el hilo principal (cadena vacía si aún no existe;
+    /// en ese caso AppDelegate lo registra en cuanto Firebase lo entregue).
+    private func fetchFCMToken(_ completion: @escaping (String) -> Void) {
+        Messaging.messaging().token { token, error in
+            if let error = error {
+                print("No se pudo obtener el token FCM: ", error)
+            }
+            DispatchQueue.main.async {
+                completion(token ?? "")
+            }
+        }
     }
     
     
@@ -137,7 +142,12 @@ class LoginController: BaseViewController,LoginButtonDelegate,GIDSignInDelegate,
         print("Logueado Correctamente Con Facebook")
     }
     @IBAction func CustomLoginFB(_ sender: Any) {
-        LoginManager().logIn(permissions: ["read_stream","email", "public_profile"], from: self){
+        guard AppDelegate.isFacebookConfigured else {
+            showMessage(message: "El inicio de sesión con Facebook no está disponible por ahora.", type: .error)
+            return
+        }
+        // "read_stream" ya no existe en Facebook y hacía fallar el login.
+        LoginManager().logIn(permissions: ["email", "public_profile"], from: self){
             (result,error) in
             if error != nil{
                 print("Error al loguearse: \(String(describing: error))")
@@ -199,21 +209,21 @@ class LoginController: BaseViewController,LoginButtonDelegate,GIDSignInDelegate,
     // MARK: - Login Google
     
     @IBAction func CustomGoogleSingIn(_ sender: Any) {
-        GIDSignIn.sharedInstance().signIn()
+        GIDSignIn.sharedInstance.signIn(withPresenting: self) { [weak self] result, error in
+            self?.didSignInWithGoogle(user: result?.user, error: error)
+        }
     }
     
-    func sign(_ signIn: GIDSignIn!, didSignInFor user: GIDGoogleUser!, withError error: Error!) {
-        if error != nil{
+    func didSignInWithGoogle(user: GIDGoogleUser?, error: Error?) {
+        guard let user = user, error == nil, let idToken = user.idToken?.tokenString else {
             print("Error al Loggearse con google: \(error.debugDescription)")
             return
         }
-        print("Logueo Google Correcto", user ?? "")
         let idgoogle = user.userID ?? ""
-        //let name = user.profile.name ?? ""
-        let firstName = user.profile.givenName ?? ""
-        let lastName = user.profile.familyName ?? ""
-        let email = user.profile.email ?? ""
-        let urlimage = user.profile.imageURL(withDimension: 400)!
+        let firstName = user.profile?.givenName ?? ""
+        let lastName = user.profile?.familyName ?? ""
+        let email = user.profile?.email ?? ""
+        let urlimage = user.profile?.imageURL(withDimension: 400)
         
         let lastNameArr = lastName.split(separator: " ")
         // or simply:
@@ -225,13 +235,12 @@ class LoginController: BaseViewController,LoginButtonDelegate,GIDSignInDelegate,
         if lastNameArr.count >= 2{
             paterno = String(lastNameArr[0])
             materno = String(lastNameArr[1])
-        }else{
-            paterno = String(lastNameArr[0])
+        } else if let first = lastNameArr.first {
+            paterno = String(first)
         }
         
-        let authentication = user.authentication
-        let credential = GoogleAuthProvider.credential(withIDToken: (authentication?.idToken)!,
-                                                       accessToken: (authentication?.accessToken)!)
+        let credential = GoogleAuthProvider.credential(withIDToken: idToken,
+                                                       accessToken: user.accessToken.tokenString)
         
         Auth.auth().signIn(with: credential) { (user, error) in
             if(error != nil){
@@ -262,16 +271,8 @@ class LoginController: BaseViewController,LoginButtonDelegate,GIDSignInDelegate,
             let token = response?.token
             let estatus = response?.estatus
             
-            var tokenfirebase = ""
-            InstanceID.instanceID().instanceID { (result, error) in
-                if error != nil {
-                    print(error ?? "")
-                }
-                guard let tokenf = result?.token, tokenf != "" else {
-                    return
-                }
-                tokenfirebase = tokenf
-            }
+            // El registro del dispositivo espera a tener el token FCM; antes se mandaba vacío.
+            self.fetchFCMToken { tokenfirebase in
             self.settingsDAO.insertUserInDB(idUser: request.idSocial, token: token!, estatus: estatus ?? -1, name: request.name, apePaterno: request.apePaterno, apeMaterno: request.apeMaterno, email: request.email, urlImage: request.urlImage?.absoluteString ?? "", imei: self.uuid)
             if let urlImage = request.urlImage {
                 Utils().downloadImage(url: urlImage)
@@ -290,6 +291,7 @@ class LoginController: BaseViewController,LoginButtonDelegate,GIDSignInDelegate,
                 
                 self.present(vc, animated: true, completion: nil)
             })
+            }
         }
     }
     

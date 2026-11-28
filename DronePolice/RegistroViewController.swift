@@ -7,7 +7,7 @@
 //
 
 import UIKit
-import Firebase
+import FirebaseAuth
 
 class RegistroViewController: BaseViewController {
     @IBOutlet weak var nombre: UITextField!

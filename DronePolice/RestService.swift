@@ -9,7 +9,7 @@
 import UIKit
 import ConnectionLayer
 import NutUtils
-import Firebase
+import FirebaseAuth
 class RestService{
     let restConnection = RestConnection()
     let settingsDAO = SettingsDAO()

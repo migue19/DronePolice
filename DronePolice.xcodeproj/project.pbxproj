@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0296AA47D27BE12166ACF7A2 /* FacebookLogin in Frameworks */ = {isa = PBXBuildFile; productRef = 56B8BE2C95C2225B4A8D0A67 /* FacebookLogin */; };
+		057A9E6A36222F1E64A1A320 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = CBA670D6F08219237D432985 /* Lottie */; };
+		124755ACE0A8B53D419E7E05 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 07E33BC9A6907F4D6969F1BC /* FirebaseMessaging */; };
 		1D2D3A5624E5A23F008FFB16 /* SlideMenuController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D2D3A5524E5A23F008FFB16 /* SlideMenuController.swift */; };
 		1DA3BA6724E7291C006E6A61 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DA3BA6624E7291C006E6A61 /* Constants.swift */; };
 		1DB8D6FC250555390024813E /* LoginVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DB8D6FA250555390024813E /* LoginVC.swift */; };
@@ -20,9 +23,13 @@
 		1DF15DD425058D4800E073A5 /* CustomTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DF15DD325058D4800E073A5 /* CustomTextField.swift */; };
 		1DF4E00024EB1126006E063D /* LoginEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DF4DFFF24EB1126006E063D /* LoginEntity.swift */; };
 		1DF4E00224EB3472006E063D /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1DF4E00124EB3472006E063D /* Colors.xcassets */; };
+		36C0CB05050682C15C79D5C9 /* SwiftMessages in Frameworks */ = {isa = PBXBuildFile; productRef = D2A53AD83F698809D25C29AC /* SwiftMessages */; };
+		420809665A20CBF31C6D1F07 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 95A12E263001808DD0281750 /* FirebaseAuth */; };
+		45041FF25321910BED7F30A6 /* GoogleMaps in Frameworks */ = {isa = PBXBuildFile; productRef = 16A7BBB0AAB4FE9F7EB1861B /* GoogleMaps */; };
 		4934B1401FB68729005C8871 /* HistorialViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4934B13F1FB68729005C8871 /* HistorialViewController.swift */; };
 		49D387E61FB4C7C3005A564A /* ImageCustom.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49D387E51FB4C7C3005A564A /* ImageCustom.swift */; };
-		5B1ACE75148B91BF35F66784 /* Pods_DronePolice.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B8E43DBB0B57A17B97FF643C /* Pods_DronePolice.framework */; };
+		5137C5079B8F4CD1C9AF1E42 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = D8C74065BA887F125861CEFF /* GoogleSignIn */; };
+		5B90A0235D25299B7D2B83B8 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2BA86BE4728DFA4CC62BCE75 /* FirebaseCore */; };
 		7D157CBF1F1BE37D0033B52A /* DireccionTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D157CBE1F1BE37D0033B52A /* DireccionTableViewCell.swift */; };
 		7D1BF88D1EDE01E800A032A0 /* BotonPanicoUiViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D1BF88C1EDE01E800A032A0 /* BotonPanicoUiViewController.swift */; };
 		7D1BF8911EE0F58200A032A0 /* TabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D1BF8901EE0F58200A032A0 /* TabBarController.swift */; };
@@ -68,6 +75,11 @@
 		7DF5C7681F29E0BF00436BC2 /* EstadosResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DF5C7671F29E0BF00436BC2 /* EstadosResponse.swift */; };
 		7DF94CE61F152DF7003EC207 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7DF94CE51F152DF7003EC207 /* GoogleService-Info.plist */; };
 		7DF94CE91F190851003EC207 /* LocalizacionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DF94CE81F190851003EC207 /* LocalizacionViewController.swift */; };
+		81B9E4C3C4CB669482B29594 /* GooglePlaces in Frameworks */ = {isa = PBXBuildFile; productRef = 24B26B0C3E3D3A85ED2DF27A /* GooglePlaces */; };
+		853650A53F2BF2BBA30AB85B /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = A88B4FE9D5175B35A9228124 /* FirebaseAnalytics */; };
+		8CB8B9044387249646678513 /* ConnectionLayer in Frameworks */ = {isa = PBXBuildFile; productRef = 5ED8F57FDF554CF3EE162CEA /* ConnectionLayer */; };
+		9FD4AC3AD31BF1ED92B10094 /* NutUtils in Frameworks */ = {isa = PBXBuildFile; productRef = 22099C3075B84092D59637AC /* NutUtils */; };
+		EADB698958A465F1EC8B5D8F /* FacebookCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7C94E9FC76914A3883F5E9D7 /* FacebookCore */; };
 		F2290396275C6492008A2F2B /* ProgressViewCustom.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2290395275C6492008A2F2B /* ProgressViewCustom.swift */; };
 		F2290399275C68B8008A2F2B /* loader.json in Resources */ = {isa = PBXBuildFile; fileRef = F2290398275C68B8008A2F2B /* loader.json */; };
 		F234E1D1275D505C007C80F6 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = F234E1D0275D505C007C80F6 /* Localizable.strings */; };
@@ -142,9 +154,6 @@
 		7DF94CE51F152DF7003EC207 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		7DF94CE71F153EB1003EC207 /* DronePolice.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DronePolice.entitlements; sourceTree = "<group>"; };
 		7DF94CE81F190851003EC207 /* LocalizacionViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LocalizacionViewController.swift; sourceTree = "<group>"; };
-		8DCE8B55B61A79854F685A60 /* Pods-DronePolice.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DronePolice.release.xcconfig"; path = "Target Support Files/Pods-DronePolice/Pods-DronePolice.release.xcconfig"; sourceTree = "<group>"; };
-		B8E43DBB0B57A17B97FF643C /* Pods_DronePolice.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_DronePolice.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		C8D75CD81C7138C8EB9D92EF /* Pods-DronePolice.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DronePolice.debug.xcconfig"; path = "Target Support Files/Pods-DronePolice/Pods-DronePolice.debug.xcconfig"; sourceTree = "<group>"; };
 		F2290395275C6492008A2F2B /* ProgressViewCustom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressViewCustom.swift; sourceTree = "<group>"; };
 		F2290398275C68B8008A2F2B /* loader.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = loader.json; sourceTree = "<group>"; };
 		F234E1D0275D505C007C80F6 /* Localizable.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = Localizable.strings; sourceTree = "<group>"; };
@@ -160,7 +169,19 @@
 			buildActionMask = 2147483647;
 			files = (
 				7D298BF11EF2B8A3000D5EDC /* AdSupport.framework in Frameworks */,
-				5B1ACE75148B91BF35F66784 /* Pods_DronePolice.framework in Frameworks */,
+				5B90A0235D25299B7D2B83B8 /* FirebaseCore in Frameworks */,
+				853650A53F2BF2BBA30AB85B /* FirebaseAnalytics in Frameworks */,
+				420809665A20CBF31C6D1F07 /* FirebaseAuth in Frameworks */,
+				124755ACE0A8B53D419E7E05 /* FirebaseMessaging in Frameworks */,
+				5137C5079B8F4CD1C9AF1E42 /* GoogleSignIn in Frameworks */,
+				45041FF25321910BED7F30A6 /* GoogleMaps in Frameworks */,
+				81B9E4C3C4CB669482B29594 /* GooglePlaces in Frameworks */,
+				EADB698958A465F1EC8B5D8F /* FacebookCore in Frameworks */,
+				0296AA47D27BE12166ACF7A2 /* FacebookLogin in Frameworks */,
+				057A9E6A36222F1E64A1A320 /* Lottie in Frameworks */,
+				36C0CB05050682C15C79D5C9 /* SwiftMessages in Frameworks */,
+				9FD4AC3AD31BF1ED92B10094 /* NutUtils in Frameworks */,
+				8CB8B9044387249646678513 /* ConnectionLayer in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -349,7 +370,6 @@
 				7DAD18C91ED439B2009B37E5 /* DronePolice */,
 				7DAD18C81ED439B2009B37E5 /* Products */,
 				B73474C427ABF80E98EDE9ED /* Frameworks */,
-				EB8C90D1E30709C3AFC37477 /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
@@ -486,18 +506,8 @@
 			isa = PBXGroup;
 			children = (
 				7D298BF01EF2B8A3000D5EDC /* AdSupport.framework */,
-				B8E43DBB0B57A17B97FF643C /* Pods_DronePolice.framework */,
 			);
 			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		EB8C90D1E30709C3AFC37477 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				C8D75CD81C7138C8EB9D92EF /* Pods-DronePolice.debug.xcconfig */,
-				8DCE8B55B61A79854F685A60 /* Pods-DronePolice.release.xcconfig */,
-			);
-			path = Pods;
 			sourceTree = "<group>";
 		};
 		F2290394275C6445008A2F2B /* Commons */ = {
@@ -558,18 +568,30 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7DAD18DC1ED439B2009B37E5 /* Build configuration list for PBXNativeTarget "DronePolice" */;
 			buildPhases = (
-				4073F5870F6A0414161656E9 /* [CP] Check Pods Manifest.lock */,
 				7DAD18C31ED439B2009B37E5 /* Sources */,
 				7DAD18C41ED439B2009B37E5 /* Frameworks */,
 				7DAD18C51ED439B2009B37E5 /* Resources */,
-				7ED9ED49F73A325F67BB8B1F /* [CP] Embed Pods Frameworks */,
-				FFD25E5A70E3095F9B2CCC4C /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = DronePolice;
+			packageProductDependencies = (
+				2BA86BE4728DFA4CC62BCE75 /* FirebaseCore */,
+				A88B4FE9D5175B35A9228124 /* FirebaseAnalytics */,
+				95A12E263001808DD0281750 /* FirebaseAuth */,
+				07E33BC9A6907F4D6969F1BC /* FirebaseMessaging */,
+				D8C74065BA887F125861CEFF /* GoogleSignIn */,
+				16A7BBB0AAB4FE9F7EB1861B /* GoogleMaps */,
+				24B26B0C3E3D3A85ED2DF27A /* GooglePlaces */,
+				7C94E9FC76914A3883F5E9D7 /* FacebookCore */,
+				56B8BE2C95C2225B4A8D0A67 /* FacebookLogin */,
+				CBA670D6F08219237D432985 /* Lottie */,
+				D2A53AD83F698809D25C29AC /* SwiftMessages */,
+				22099C3075B84092D59637AC /* NutUtils */,
+				5ED8F57FDF554CF3EE162CEA /* ConnectionLayer */,
+			);
 			productName = DronePolice;
 			productReference = 7DAD18C71ED439B2009B37E5 /* DronePolice.app */;
 			productType = "com.apple.product-type.application";
@@ -609,6 +631,17 @@
 				Base,
 			);
 			mainGroup = 7DAD18BE1ED439B2009B37E5;
+			packageReferences = (
+				3E6DB3A1449A0B1252F4258A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				26E2136D01EE9A2756EA5AFD /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				1AEABD440FD869401F01C568 /* XCRemoteSwiftPackageReference "ios-maps-sdk" */,
+				71EB9F23FD5AE3BF2101FF78 /* XCRemoteSwiftPackageReference "ios-places-sdk" */,
+				BE8A220E5BBFA1620C70540C /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */,
+				ADCD08FB1B69E58A18F6687D /* XCRemoteSwiftPackageReference "lottie-spm" */,
+				AAB0C50C9F1E2F3FD3AA2E6C /* XCRemoteSwiftPackageReference "SwiftMessages" */,
+				74EE29B944E1F7E3E3038162 /* XCRemoteSwiftPackageReference "NutUtils" */,
+				0B25565F8C47EA0A87D4F69A /* XCLocalSwiftPackageReference "ConnectionLayer" */,
+			);
 			productRefGroup = 7DAD18C81ED439B2009B37E5 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -636,101 +669,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		4073F5870F6A0414161656E9 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-DronePolice-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		7ED9ED49F73A325F67BB8B1F /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-DronePolice/Pods-DronePolice-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/AppAuth/AppAuth.framework",
-				"${BUILT_PRODUCTS_DIR}/ConnectionLayer/ConnectionLayer.framework",
-				"${BUILT_PRODUCTS_DIR}/CryptoSwift/CryptoSwift.framework",
-				"${BUILT_PRODUCTS_DIR}/FBAEMKit/FBAEMKit.framework",
-				"${BUILT_PRODUCTS_DIR}/FBSDKCoreKit/FBSDKCoreKit.framework",
-				"${BUILT_PRODUCTS_DIR}/FBSDKCoreKit_Basics/FBSDKCoreKit_Basics.framework",
-				"${BUILT_PRODUCTS_DIR}/FBSDKLoginKit/FBSDKLoginKit.framework",
-				"${BUILT_PRODUCTS_DIR}/GTMAppAuth/GTMAppAuth.framework",
-				"${BUILT_PRODUCTS_DIR}/GTMSessionFetcher/GTMSessionFetcher.framework",
-				"${BUILT_PRODUCTS_DIR}/GoogleUtilities/GoogleUtilities.framework",
-				"${BUILT_PRODUCTS_DIR}/NutUtils/NutUtils.framework",
-				"${BUILT_PRODUCTS_DIR}/PromisesObjC/FBLPromises.framework",
-				"${BUILT_PRODUCTS_DIR}/Protobuf/Protobuf.framework",
-				"${BUILT_PRODUCTS_DIR}/SwiftMessages/SwiftMessages.framework",
-				"${BUILT_PRODUCTS_DIR}/lottie-ios/Lottie.framework",
-				"${BUILT_PRODUCTS_DIR}/nanopb/nanopb.framework",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/AppAuth.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ConnectionLayer.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/CryptoSwift.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/FBAEMKit.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/FBSDKCoreKit.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/FBSDKCoreKit_Basics.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/FBSDKLoginKit.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/GTMAppAuth.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/GTMSessionFetcher.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/GoogleUtilities.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/NutUtils.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/FBLPromises.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Protobuf.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SwiftMessages.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Lottie.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/nanopb.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-DronePolice/Pods-DronePolice-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		FFD25E5A70E3095F9B2CCC4C /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-DronePolice/Pods-DronePolice-resources.sh",
-				"${PODS_ROOT}/GoogleMaps/Maps/Frameworks/GoogleMaps.framework/Resources/GoogleMaps.bundle",
-				"${PODS_ROOT}/GooglePlaces/Frameworks/GooglePlaces.framework/Resources/GooglePlaces.bundle",
-				"${PODS_ROOT}/GoogleSignIn/Resources/GoogleSignIn.bundle",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleMaps.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GooglePlaces.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleSignIn.bundle",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-DronePolice/Pods-DronePolice-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		7DAD18C31ED439B2009B37E5 /* Sources */ = {
@@ -870,7 +808,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -925,7 +863,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
@@ -936,7 +874,6 @@
 		};
 		7DAD18DD1ED439B2009B37E5 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = C8D75CD81C7138C8EB9D92EF /* Pods-DronePolice.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -945,7 +882,7 @@
 				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = MC2W678MVZ;
 				INFOPLIST_FILE = DronePolice/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 4.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.inovaweb.DronePolice;
@@ -954,12 +891,12 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "DronePolice/DronePolice-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
 		7DAD18DE1ED439B2009B37E5 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 8DCE8B55B61A79854F685A60 /* Pods-DronePolice.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -968,7 +905,7 @@
 				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = MC2W678MVZ;
 				INFOPLIST_FILE = DronePolice/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 4.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.inovaweb.DronePolice;
@@ -976,6 +913,7 @@
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "DronePolice/DronePolice-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -1001,6 +939,147 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		0B25565F8C47EA0A87D4F69A /* XCLocalSwiftPackageReference "ConnectionLayer" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ConnectionLayer;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		1AEABD440FD869401F01C568 /* XCRemoteSwiftPackageReference "ios-maps-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googlemaps/ios-maps-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.0.0;
+			};
+		};
+		26E2136D01EE9A2756EA5AFD /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 10.0.0;
+			};
+		};
+		3E6DB3A1449A0B1252F4258A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.0.0;
+			};
+		};
+		71EB9F23FD5AE3BF2101FF78 /* XCRemoteSwiftPackageReference "ios-places-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googlemaps/ios-places-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.0.0;
+			};
+		};
+		74EE29B944E1F7E3E3038162 /* XCRemoteSwiftPackageReference "NutUtils" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/migue19/NutUtils";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.1.8;
+			};
+		};
+		AAB0C50C9F1E2F3FD3AA2E6C /* XCRemoteSwiftPackageReference "SwiftMessages" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SwiftKickMobile/SwiftMessages";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 10.0.0;
+			};
+		};
+		ADCD08FB1B69E58A18F6687D /* XCRemoteSwiftPackageReference "lottie-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/airbnb/lottie-spm";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.6.0;
+			};
+		};
+		BE8A220E5BBFA1620C70540C /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/facebook/facebook-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 19.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		07E33BC9A6907F4D6969F1BC /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3E6DB3A1449A0B1252F4258A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
+		16A7BBB0AAB4FE9F7EB1861B /* GoogleMaps */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1AEABD440FD869401F01C568 /* XCRemoteSwiftPackageReference "ios-maps-sdk" */;
+			productName = GoogleMaps;
+		};
+		22099C3075B84092D59637AC /* NutUtils */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 74EE29B944E1F7E3E3038162 /* XCRemoteSwiftPackageReference "NutUtils" */;
+			productName = NutUtils;
+		};
+		24B26B0C3E3D3A85ED2DF27A /* GooglePlaces */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 71EB9F23FD5AE3BF2101FF78 /* XCRemoteSwiftPackageReference "ios-places-sdk" */;
+			productName = GooglePlaces;
+		};
+		2BA86BE4728DFA4CC62BCE75 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3E6DB3A1449A0B1252F4258A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		56B8BE2C95C2225B4A8D0A67 /* FacebookLogin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BE8A220E5BBFA1620C70540C /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */;
+			productName = FacebookLogin;
+		};
+		5ED8F57FDF554CF3EE162CEA /* ConnectionLayer */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ConnectionLayer;
+		};
+		7C94E9FC76914A3883F5E9D7 /* FacebookCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BE8A220E5BBFA1620C70540C /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */;
+			productName = FacebookCore;
+		};
+		95A12E263001808DD0281750 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3E6DB3A1449A0B1252F4258A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		A88B4FE9D5175B35A9228124 /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3E6DB3A1449A0B1252F4258A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
+		};
+		CBA670D6F08219237D432985 /* Lottie */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ADCD08FB1B69E58A18F6687D /* XCRemoteSwiftPackageReference "lottie-spm" */;
+			productName = Lottie;
+		};
+		D2A53AD83F698809D25C29AC /* SwiftMessages */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AAB0C50C9F1E2F3FD3AA2E6C /* XCRemoteSwiftPackageReference "SwiftMessages" */;
+			productName = SwiftMessages;
+		};
+		D8C74065BA887F125861CEFF /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 26E2136D01EE9A2756EA5AFD /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+/* End XCSwiftPackageProductDependency section */
 
 /* Begin XCVersionGroup section */
 		7DAD18D11ED439B2009B37E5 /* DronePolice.xcdatamodeld */ = {

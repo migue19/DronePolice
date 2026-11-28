@@ -7,6 +7,7 @@
 //
 
 import UIKit
+import NutUtils
 import CoreLocation
 class AgregarDireccionesViewController: UIViewController,LocationServiceDelegate,PopupLocalizacionProtocolo,PopupEstadoProtocolo,UITextFieldDelegate{
     @IBOutlet weak var identificador: UITextField!
@@ -192,10 +193,6 @@ class AgregarDireccionesViewController: UIViewController,LocationServiceDelegate
             let popup = segue.destination as! EstadosViewController
             popup.popUpVC = self
         }
-    }
-    @objc func dismissKeyboard() {
-        //Causes the view (or one of its embedded text fields) to resign the first responder status.
-        view.endEditing(true)
     }
     //Presses return key
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {

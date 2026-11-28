@@ -7,7 +7,7 @@
 //
 
 import UIKit
-import Firebase
+import FirebaseAuth
 
 let offset_HeaderStop:CGFloat = 40.0
 let offset_B_LabelHeader:CGFloat = 95.0
