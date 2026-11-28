@@ -67,24 +67,14 @@
 	<string>Necesitamos obtener su ubicacion actual para posicionarte en el mapa y puedas enviarla en caso de una alerta ciudadana</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Solicitamos acceso a tu biblioteca para obtener las imagenes de perfil</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>PublicSans.ttf</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
-		<key>UISceneConfigurations</key>
-		<dict>
-			<key>UIWindowSceneSessionRoleApplication</key>
-			<array>
-				<dict>
-					<key>UISceneConfigurationName</key>
-					<string>Default Configuration</string>
-					<key>UISceneDelegateClassName</key>
-					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
-					<key>UISceneStoryboardFile</key>
-					<string>Main</string>
-				</dict>
-			</array>
-		</dict>
 	</dict>
 	<key>UIBackgroundModes</key>
 	<array>

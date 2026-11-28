@@ -214,11 +214,23 @@ iconPNG(side: 1024, bg: marino, mark: blanco, to: iconSet.appendingPathComponent
 iconPNG(side: 1024, bg: noche, mark: blanco, to: iconSet.appendingPathComponent("AppIcon-1024-oscuro.png"))
 iconPNG(side: 1024, bg: rgb("#000000"), mark: blanco, to: iconSet.appendingPathComponent("AppIcon-1024-tintado.png"))
 
-// Logo del login (blanco sobre el degradado marino) y de la pantalla de arranque.
+// Logo del login (blanco sobre el degradado marino) y logo de la pantalla de arranque.
+// El arranque usa nombres propios (splash_*): iOS guarda en caché la imagen por nombre.
 for (scale, suffix) in [(1, ""), (2, "@2x"), (3, "@3x")] {
     layoutPNG(horizontal, color: blanco, width: 300 * scale,
               to: assets.appendingPathComponent("Login/img_main_logo.imageset/logo-cv-blanco\(suffix).png"))
-    layoutPNG(vertical, color: blanco, width: 180 * scale,
-              to: assets.appendingPathComponent("launch.imageset/launch-cv\(suffix).png"))
+    layoutPNG(vertical, color: blanco, width: 210 * scale,
+              to: assets.appendingPathComponent("splash_logo.imageset/splash-logo\(suffix).png"))
+}
+
+// Fondo del arranque: el mismo degradado del login (marino hasta el 60 %, luego a acero).
+// Es una franja vertical; la pantalla de arranque la estira a todo lo ancho.
+let acero = rgb("#4F6D96")
+png(width: 8, height: 1400, to: assets.appendingPathComponent("splash_fondo.imageset/splash-fondo.png"), opaque: marino) { ctx in
+    let space = CGColorSpace(name: CGColorSpace.sRGB)!
+    let colors = [CGColor(colorSpace: space, components: [marino.r, marino.g, marino.b, 1])!,
+                  CGColor(colorSpace: space, components: [acero.r, acero.g, acero.b, 1])!] as CFArray
+    let gradient = CGGradient(colorsSpace: space, colors: colors, locations: [0.6, 1.0])!
+    ctx.drawLinearGradient(gradient, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: 1400), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
 }
 print("Listo: horizontal \(fmt(horizontal.width))×\(fmt(horizontal.height)), vertical \(fmt(vertical.width))×\(fmt(vertical.height))")

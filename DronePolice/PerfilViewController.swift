@@ -249,19 +249,12 @@ class PerfilViewController: UIViewController,UIScrollViewDelegate,UITableViewDel
         present(alertController, animated: true, completion: nil)
     }
     func closeSession() {
-        //Cerramos persistencia de sesion
-        self.settingsDAO.deleteAllImageDB()
-        self.settingsDAO.deleteAllSettings()
-        //Log out Firebase
-        try! Auth.auth().signOut()
-        //Regresamos al inicio de la aplicacion
-        let loginViewController = self.storyboard!.instantiateViewController(withIdentifier: "StoryBoardStart")
-        UIApplication.shared.windows.first?.rootViewController = loginViewController
-        UIApplication.shared.windows.first?.makeKeyAndVisible()
+        // La raíz en SwiftUI observa la sesión y regresa sola al inicio de sesión.
+        SessionStore.shared.signOut()
     }
     //Core Data
     func LoadImageProfile(){
-        let context = (UIApplication.shared.delegate as! AppDelegate).persistentContainer.viewContext
+        let context = Persistence.shared.viewContext
         do{
             imagenes = try context.fetch(Imagen.fetchRequest())
             if imagenes.count > 0 {

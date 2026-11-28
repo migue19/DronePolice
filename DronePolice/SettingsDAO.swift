@@ -16,7 +16,7 @@ class SettingsDAO{
     /////Insert
     
     func InsertSetting(descripcion: String, valor: String){
-        let context = AppDelegate.viewContext
+        let context = Persistence.shared.viewContext
         
         let request: NSFetchRequest<Settings> = Settings.fetchRequest()
         
@@ -35,7 +35,7 @@ class SettingsDAO{
                 userData.descripcion = descripcion
                 userData.valor = valor
                 
-                (UIApplication.shared.delegate as! AppDelegate).saveContext()
+                Persistence.shared.save()
             }
         }
         catch{
@@ -46,7 +46,7 @@ class SettingsDAO{
     
     
     func InsertImageDB(data: Data){
-        let context = AppDelegate.viewContext
+        let context = Persistence.shared.viewContext
         do {
             let fetchRequest = try context.fetch(Imagen.fetchRequest())
             if fetchRequest.count > 0
@@ -60,7 +60,7 @@ class SettingsDAO{
                 
                // image.imagen = data as NSData
                 image.imagen = data
-                (UIApplication.shared.delegate as! AppDelegate).saveContext()
+                Persistence.shared.save()
             }
         }catch{
             print("Error al Obtener imagenes de la DB")
@@ -73,7 +73,7 @@ class SettingsDAO{
    //////Update
     
     func findAndUpdateSettings(descripcion: String, valor: String){
-        let context = AppDelegate.viewContext
+        let context = Persistence.shared.viewContext
         
         let request: NSFetchRequest<Settings> = Settings.fetchRequest()
         
@@ -100,20 +100,20 @@ class SettingsDAO{
         setting.setValue(descripcion, forKey: "descripcion")
         setting.setValue(valor, forKey: "valor")
         
-        (UIApplication.shared.delegate as! AppDelegate).saveContext()
+        Persistence.shared.save()
     }
     
     
     func UpdateImage(image: Imagen, data: Data){
         image.setValue(data, forKey: "imagen")
-        (UIApplication.shared.delegate as! AppDelegate).saveContext()
+        Persistence.shared.save()
     }
     
     
     ///////Delete
     
     func findAndDeleteSettings(descripcion: String) {
-        let context = AppDelegate.viewContext
+        let context = Persistence.shared.viewContext
         
         let request: NSFetchRequest<Settings> = Settings.fetchRequest()
         
@@ -146,18 +146,18 @@ class SettingsDAO{
     }
     
     func deleteSettingCoreData(setting: Settings){
-        let context = AppDelegate.viewContext
+        let context = Persistence.shared.viewContext
         
         context.delete(setting)
         
-        (UIApplication.shared.delegate as! AppDelegate).saveContext()
+        Persistence.shared.save()
         
     }
     
     
     
     func numberOfImageDB()-> Int{
-      let context = AppDelegate.viewContext
+      let context = Persistence.shared.viewContext
         
         do {
         let imagenes = try context.fetch(Imagen.fetchRequest())
@@ -176,7 +176,7 @@ class SettingsDAO{
     
     func getDateForDescription(description: String)-> String! {
         
-        let context = AppDelegate.viewContext
+        let context = Persistence.shared.viewContext
         
         let request: NSFetchRequest<Settings> = Settings.fetchRequest()
         
@@ -203,7 +203,7 @@ class SettingsDAO{
     
     
     func getData(){
-        let context = (UIApplication.shared.delegate as! AppDelegate).persistentContainer.viewContext
+        let context = Persistence.shared.viewContext
         do{
             settings = try context.fetch(Settings.fetchRequest())
             
@@ -240,7 +240,7 @@ class SettingsDAO{
     
     // MARK: - Eliminar la imagen del Usuario
     func deleteAllImageDB(){
-        let context = AppDelegate.viewContext
+        let context = Persistence.shared.viewContext
         do{
             let imagenes: [Imagen] = try context.fetch(Imagen.fetchRequest())
             
@@ -261,11 +261,11 @@ class SettingsDAO{
     
     
     func deleteImageCoreData(image: Imagen){
-        let context = AppDelegate.viewContext
+        let context = Persistence.shared.viewContext
         
         context.delete(image)
         
-        (UIApplication.shared.delegate as! AppDelegate).saveContext()
+        Persistence.shared.save()
         
     }
     

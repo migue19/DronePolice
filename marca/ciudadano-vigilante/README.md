@@ -25,8 +25,12 @@ El texto de los SVG está convertido a curvas: no necesitan la fuente instalada.
 Tipografía: Public Sans (OFL). «Ciudadano» en ExtraBold 800, «Vigilante» en Medium 500.
 
 ## Regenerar
-Todo sale de `generar.swift`, que también escribe el icono de la app (claro, oscuro y tintado), el logo del login
-(`img_main_logo`) y el de la pantalla de arranque (`launch`) en `DronePolice/Assets.xcassets`.
+Todo sale de `generar.swift`, que también escribe en `DronePolice/Assets.xcassets` el icono de la app (claro, oscuro
+y tintado), el logo del login (`img_main_logo`) y la pantalla de arranque: `splash_logo` (logo vertical blanco) y
+`splash_fondo` (el mismo degradado del login, marino hasta el 60 % y luego acero).
+
+**Ojo con la pantalla de arranque:** iOS guarda en caché sus imágenes. Si se cambia, usar nombres de imagen nuevos y
+subir el número de compilación; en el teléfono puede hacer falta borrar la app y volver a instalarla para verla.
 
 ```bash
 swift marca/ciudadano-vigilante/generar.swift /ruta/a/PublicSans[wght].ttf

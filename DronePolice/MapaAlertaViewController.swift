@@ -106,10 +106,11 @@ class MapaAlertaViewController: UIViewController,GMSMapViewDelegate{
     
     
     @IBAction func CloseView(_ sender: Any) {
-        let storyboard = UIStoryboard(name: "Main", bundle: nil)
-        let main = storyboard.instantiateViewController(withIdentifier: "TabBar") as! TabBarController
-        UIApplication.shared.windows.first?.rootViewController = main
-        UIApplication.shared.windows.first?.makeKeyAndVisible()
+        if let nav = navigationController, nav.viewControllers.first !== self {
+            nav.popViewController(animated: true)
+        } else {
+            dismiss(animated: true)
+        }
     }
   
     

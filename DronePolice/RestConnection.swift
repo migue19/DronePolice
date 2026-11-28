@@ -29,7 +29,7 @@ class RestConnection{
         var user = "start@dronpolice.com"
         var password = "tok_1234567890"
         
-        let context = AppDelegate.viewContext
+        let context = Persistence.shared.viewContext
         do{
             let settings = try context.fetch(Settings.fetchRequest())
             if settings.count > 0 {
@@ -83,7 +83,7 @@ class RestConnection{
         var user = "start@dronpolice.com"
         var password = "tok_1234567890"
     
-        let context = AppDelegate.viewContext
+        let context = Persistence.shared.viewContext
         do{
             let settings = try context.fetch(Settings.fetchRequest())
             if settings.count > 0 {

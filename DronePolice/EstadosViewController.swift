@@ -25,7 +25,7 @@ class EstadosViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        let context = AppDelegate.viewContext
+        let context = Persistence.shared.viewContext
         do{
             let estados = try context.fetch(Estados.fetchRequest())
             if estados.count > 0 {

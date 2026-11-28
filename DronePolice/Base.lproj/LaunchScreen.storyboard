@@ -1,45 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="12121" systemVersion="16F73" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
-    <device id="retina4_7" orientation="portrait">
-        <adaptation id="fullscreen"/>
-    </device>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23504" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
         <deployment identifier="iOS"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="12089"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23506"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
-        <!--View Controller-->
+        <!--Pantalla de arranque: degradado marino → acero (igual que el login) con el logo vertical al centro.-->
         <scene sceneID="EHf-IW-A2E">
             <objects>
                 <viewController id="01J-lp-oVM" sceneMemberID="viewController">
-                    <layoutGuides>
-                        <viewControllerLayoutGuide type="top" id="Llm-lL-Icb"/>
-                        <viewControllerLayoutGuide type="bottom" id="xb3-aO-Qok"/>
-                    </layoutGuides>
                     <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
-                        <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="launch" translatesAutoresizingMaskIntoConstraints="NO" id="KIZ-Le-yQa">
-                                <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleToFill" image="splash_fondo" translatesAutoresizingMaskIntoConstraints="NO" id="FnD-sp-001">
+                                <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                            </imageView>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="splash_logo" translatesAutoresizingMaskIntoConstraints="NO" id="LgO-sp-002">
+                                <rect key="frame" x="94" y="301" width="204" height="207"/>
                             </imageView>
                         </subviews>
                         <color key="backgroundColor" red="0.10980392156862745" green="0.16862745098039217" blue="0.29019607843137257" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
-                            <constraint firstItem="KIZ-Le-yQa" firstAttribute="height" secondItem="KIZ-Le-yQa" secondAttribute="width" multiplier="1.015" id="5qU-QV-Jtx"/>
-                            <constraint firstItem="KIZ-Le-yQa" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="FdF-j9-Mhg"/>
-                            <constraint firstItem="KIZ-Le-yQa" firstAttribute="width" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.45" id="Nec-Jo-dcu"/>
-                            <constraint firstItem="KIZ-Le-yQa" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="tko-Vx-tnW"/>
+                            <constraint firstItem="FnD-sp-001" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" id="FnD-top"/>
+                            <constraint firstItem="FnD-sp-001" firstAttribute="bottom" secondItem="Ze5-6b-2t3" secondAttribute="bottom" id="FnD-bot"/>
+                            <constraint firstItem="FnD-sp-001" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="FnD-lead"/>
+                            <constraint firstItem="FnD-sp-001" firstAttribute="trailing" secondItem="Ze5-6b-2t3" secondAttribute="trailing" id="FnD-trail"/>
+                            <constraint firstItem="LgO-sp-002" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="LgO-cx"/>
+                            <constraint firstItem="LgO-sp-002" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" constant="-24" id="LgO-cy"/>
+                            <constraint firstItem="LgO-sp-002" firstAttribute="width" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.52" id="LgO-w"/>
+                            <constraint firstItem="LgO-sp-002" firstAttribute="height" secondItem="LgO-sp-002" secondAttribute="width" multiplier="1.015" id="LgO-ratio"/>
                         </constraints>
                     </view>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="52" y="374.66266866566718"/>
+            <point key="canvasLocation" x="52" y="374"/>
         </scene>
     </scenes>
     <resources>
-        <image name="launch" width="480" height="800"/>
+        <image name="splash_fondo" width="8" height="1400"/>
+        <image name="splash_logo" width="210" height="213"/>
     </resources>
 </document>

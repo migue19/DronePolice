@@ -14,7 +14,7 @@ class EstadosDAO{
     var estados: [Estados] = []
     
     func InsertEstado(estado: Estado){
-        let context = AppDelegate.viewContext
+        let context = Persistence.shared.viewContext
         
         let request: NSFetchRequest<Estados> = Estados.fetchRequest()
         
@@ -30,7 +30,7 @@ class EstadosDAO{
                 let estadoData = Estados(context: context)
                 estadoData.estadoid = Int32(estado.estadoid.valueOrZero)
                 estadoData.nombre = estado.nombre
-                (UIApplication.shared.delegate as! AppDelegate).saveContext()
+                Persistence.shared.save()
             }
         }
         catch{
@@ -44,12 +44,12 @@ class EstadosDAO{
         estado.setValue(idestado, forKey: "estadoid")
         estado.setValue(nombre, forKey: "nombre")
         
-        (UIApplication.shared.delegate as! AppDelegate).saveContext()
+        Persistence.shared.save()
     }
     
     
     func getData(){
-        let context = (UIApplication.shared.delegate as! AppDelegate).persistentContainer.viewContext
+        let context = Persistence.shared.viewContext
         do{
             estados = try context.fetch(Estados.fetchRequest())
             
