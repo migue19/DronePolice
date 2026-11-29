@@ -12,6 +12,8 @@ struct AlertaResponse: Decodable {
     let estatus: Int?
     /// Cuántas personas de la red recibieron el aviso.
     let notificados: Int?
+    /// Cuántas personas hay en la red (para distinguir "sin red" de "no se pudo avisar").
+    let red: Int?
 }
 
 enum AlertError: LocalizedError {
@@ -32,12 +34,23 @@ final class AlertService {
     private let api = APIClient.shared
 
 
-    @discardableResult
-    func panico() async throws -> AlertaResponse {
-        let loc = try await UbicacionService.shared.obtener()
-        return try await api.post(Path.BOTONPANICO, [
-            "imei": DeviceInfo.id, "fecha": APIClient.fecha, "latitud": loc.latitude, "longitud": loc.longitude,
+    /// El pánico nunca se bloquea por la ubicación: si no llega en `espera` segundos (o no hay permiso),
+    /// la alerta sale igual sin coordenadas. Es mejor avisar sin mapa que no avisar.
+    func panico(espera: Double = 6) async throws -> (respuesta: AlertaResponse, conUbicacion: Bool, sinPermiso: Bool) {
+        var loc: CLLocationCoordinate2D?
+        var sinPermiso = false
+        do {
+            loc = try await UbicacionService.shared.obtener(espera: espera)
+        } catch UbicacionError.sinPermiso {
+            sinPermiso = true
+        } catch {
+            print("Pánico sin ubicación: ", error.localizedDescription)
+        }
+        let respuesta: AlertaResponse = try await api.post(Path.BOTONPANICO, [
+            "imei": DeviceInfo.id, "fecha": APIClient.fecha,
+            "latitud": loc?.latitude ?? 0, "longitud": loc?.longitude ?? 0,
         ])
+        return (respuesta, loc != nil, sinPermiso)
     }
 
     /// `lugar` es donde se vio al sospechoso; si no se elige, se usa la ubicación actual.

@@ -19,8 +19,19 @@ export function initPush() {
 
 export const pushEnabled = () => messaging !== null;
 
-/** Envía la alerta a los tokens dados. Devuelve cuántos la recibieron. */
-export async function sendAlert(tokens, { title, body, data }) {
+// Errores que significan que el token ya no sirve (app desinstalada, token de otro proyecto de Firebase…).
+const TOKEN_INSERVIBLE = new Set([
+  'messaging/registration-token-not-registered',
+  'messaging/invalid-registration-token',
+  'messaging/mismatched-credential',
+  'messaging/invalid-argument',
+]);
+
+/**
+ * Envía la alerta a los tokens dados. Devuelve cuántos la recibieron.
+ * `alInservible(tokens)` recibe los tokens que FCM rechazó para siempre, para borrarlos.
+ */
+export async function sendAlert(tokens, { title, body, data }, alInservible = async () => {}) {
   if (!messaging || tokens.length === 0) return 0;
   const stringData = Object.fromEntries(
     Object.entries(data).map(([k, v]) => [k, v == null ? '' : String(v)]),
@@ -35,6 +46,14 @@ export async function sendAlert(tokens, { title, body, data }) {
       apns: { payload: { aps: { sound: 'default' } } },
     });
     ok += res.successCount;
+    const malos = [];
+    res.responses.forEach((r, j) => {
+      if (r.success) return;
+      const codigo = r.error?.code || 'desconocido';
+      console.warn(`[push] Token rechazado (${codigo}): ${tokens[i + j].slice(0, 10)}…`);
+      if (TOKEN_INSERVIBLE.has(codigo)) malos.push(tokens[i + j]);
+    });
+    if (malos.length) await alInservible(malos);
   }
   return ok;
 }

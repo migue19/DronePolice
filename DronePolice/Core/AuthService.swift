@@ -196,6 +196,26 @@ final class AuthService {
         await registrarDispositivo(token: token)
     }
 
+    /// Al abrir la app: confirma el token de notificaciones con el backend si cambió o si pasó un día.
+    /// Así el servidor nunca se queda con un token viejo (por ejemplo, de otro proyecto de Firebase).
+    func refrescarTokenPush() async {
+        guard session.isLoggedIn else { return }
+        let token: String
+        do {
+            token = try await Messaging.messaging().token()
+        } catch {
+            print("[push] No se obtuvo el token FCM: ", error.localizedDescription)
+            return
+        }
+        print("[push] Token FCM: ", token.prefix(12), "…")
+        guard !token.isEmpty else { return }
+        let defaults = UserDefaults.standard
+        let ultimo = defaults.string(forKey: "ultimoTokenFCM")
+        let fecha = defaults.object(forKey: "ultimoTokenFCMFecha") as? Date ?? .distantPast
+        guard token != ultimo || fecha.timeIntervalSinceNow < -86_400 else { return }
+        await registrarDispositivo(token: token)
+    }
+
     /// También lo llama AppDelegate cuando Firebase entrega o renueva el token. Sin sesión no hace nada.
     func registrarDispositivo(token: String) async {
         guard !token.isEmpty, session.isLoggedIn else { return }
@@ -205,6 +225,8 @@ final class AuthService {
                 "tokenDispositivo": token, "imei": DeviceInfo.id, "fecha": APIClient.fecha,
                 "latitud": loc.latitude, "longitud": loc.longitude,
             ])
+            UserDefaults.standard.set(token, forKey: "ultimoTokenFCM")
+            UserDefaults.standard.set(Date(), forKey: "ultimoTokenFCMFecha")
         } catch {
             print("No se pudo registrar el dispositivo: ", error)
         }

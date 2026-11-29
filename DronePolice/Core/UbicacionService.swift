@@ -62,7 +62,14 @@ final class UbicacionService: NSObject, CLLocationManagerDelegate {
     func obtener(espera: Double = 10) async throws -> CLLocationCoordinate2D {
         if permiso == .notDetermined {
             manager.requestWhenInUseAuthorization()
-            await withCheckedContinuation { esperandoPermiso.append($0) }
+            // Si el diálogo no aparece o nadie contesta, no se espera para siempre.
+            await withTaskGroup(of: Void.self) { grupo in
+                grupo.addTask { @MainActor in await withCheckedContinuation { self.esperandoPermiso.append($0) } }
+                grupo.addTask { try? await Task.sleep(for: .seconds(espera * 3)) }
+                await grupo.next()
+                grupo.cancelAll()
+                self.liberarEsperaPermiso()
+            }
         }
         guard !permisoNegado else { throw UbicacionError.sinPermiso }
 
@@ -88,6 +95,12 @@ final class UbicacionService: NSObject, CLLocationManagerDelegate {
         throw UbicacionError.sinSenal
     }
 
+    private func liberarEsperaPermiso() {
+        let pendientes = esperandoPermiso
+        esperandoPermiso.removeAll()
+        pendientes.forEach { $0.resume() }
+    }
+
     private func entregar(_ ubicacion: CLLocation?) {
         let pendientes = esperandoUbicacion
         esperandoUbicacion.removeAll()
@@ -100,11 +113,7 @@ final class UbicacionService: NSObject, CLLocationManagerDelegate {
         let estado = manager.authorizationStatus
         Task { @MainActor in
             self.permiso = estado
-            if estado != .notDetermined {
-                let pendientes = self.esperandoPermiso
-                self.esperandoPermiso.removeAll()
-                pendientes.forEach { $0.resume() }
-            }
+            if estado != .notDetermined { self.liberarEsperaPermiso() }
             if estado == .authorizedWhenInUse || estado == .authorizedAlways { self.manager.startUpdatingLocation() }
         }
     }

@@ -23,7 +23,10 @@ struct CiudadanoVigilanteApp: App {
                 // Se pide la ubicación desde que se abre la app y se retoma al volver a primer plano,
                 // para que el botón de pánico ya la tenga lista.
                 .onChange(of: scenePhase, initial: true) { _, fase in
-                    if fase == .active { UbicacionService.shared.iniciar() }
+                    if fase == .active {
+                        UbicacionService.shared.iniciar()
+                        Task { await AuthService.shared.refrescarTokenPush() }
+                    }
                 }
                 // Regreso del inicio de sesión de Google o Facebook.
                 .onOpenURL { url in

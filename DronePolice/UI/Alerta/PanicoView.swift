@@ -17,18 +17,19 @@ final class PanicoViewModel {
         enviando = true
         defer { enviando = false }
         do {
-            let respuesta = try await AlertService.shared.panico()
-            let texto: String
-            switch respuesta.notificados ?? 0 {
-            case 0: texto = "Alerta enviada. Todavía no tienes a nadie en tu red: agrega familiares y vecinos en Mi red."
-            case 1: texto = "Alerta enviada a 1 persona de tu red."
-            case let n: texto = "Alerta enviada a \(n) personas de tu red."
+            let (respuesta, conUbicacion, sinPermiso) = try await AlertService.shared.panico()
+            let notificados = respuesta.notificados ?? 0
+            var texto: String
+            switch (notificados, respuesta.red ?? 0) {
+            case (0, 0): texto = "Alerta registrada, pero todavía no tienes a nadie en tu red: agrega familiares y vecinos en Mi red."
+            case (0, _): texto = "Alerta registrada, pero no pudimos avisarle a tu red por notificación. Llámales si puedes."
+            case (1, _): texto = "Alerta enviada a 1 persona de tu red."
+            case let (n, _): texto = "Alerta enviada a \(n) personas de tu red."
             }
-            banner = Banner(kind: .exito, text: texto)
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
-        } catch UbicacionError.sinPermiso {
-            pedirAjustes = true
-            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            if !conUbicacion { texto += " Salió sin tu ubicación." }
+            banner = Banner(kind: notificados > 0 ? .exito : .error, text: texto)
+            UINotificationFeedbackGenerator().notificationOccurred(notificados > 0 ? .success : .warning)
+            if sinPermiso { pedirAjustes = true }
         } catch {
             banner = Banner(kind: .error, text: error.localizedDescription)
             UINotificationFeedbackGenerator().notificationOccurred(.error)

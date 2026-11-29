@@ -417,6 +417,9 @@ export function createApp({
           comentario: alerta.comentarios, imagen: alerta.imagen,
           latitud: alerta.latitud_alerta ?? alerta.latitud, longitud: alerta.longitud_alerta ?? alerta.longitud,
         },
+      }, async (malos) => {
+        // Se borran para no seguir intentando; el teléfono manda uno nuevo al abrir la app.
+        await pool.query("UPDATE dispositivos SET fcm_token = '' WHERE fcm_token = ANY($1)", [malos]);
       });
     } catch (e) {
       console.error('[push] Error al enviar la alerta', alerta.id, e.message);
@@ -434,12 +437,16 @@ export function createApp({
     const alerta = rows[0];
     const notificados = await notifyNetwork(user, alerta);
     await pool.query('UPDATE alertas SET notificados = $1 WHERE id = $2', [notificados, alerta.id]);
-    return notificados;
+    // `red`: cuántas personas tiene en su red (para que la app distinga "sin red" de "no se pudo avisar").
+    const { rows: [r] } = await pool.query('SELECT count(*)::int AS n FROM miembros WHERE usuario_id = $1', [user.id]);
+    return { notificados, red: r.n };
   }
 
   r.post('/botonPanico', userAuth, wrap(async (req, res) => {
-    const notificados = await createAlert(req.user, { tipo: 1, latitud: num(req.body.latitud), longitud: num(req.body.longitud) });
-    ok(res, { notificados });
+    const lat = num(req.body.latitud), lng = num(req.body.longitud);
+    // Sin ubicación (0,0) la alerta sale igual: es mejor avisar sin mapa que no avisar.
+    const conUbicacion = lat !== null && lng !== null && (lat !== 0 || lng !== 0);
+    ok(res, await createAlert(req.user, { tipo: 1, latitud: conUbicacion ? lat : null, longitud: conUbicacion ? lng : null }));
   }));
 
   r.post('/botonSospechoso', userAuth, wrap(async (req, res) => {
@@ -457,7 +464,7 @@ export function createApp({
       latitudAlerta: num(req.body.latitudAlerta), longitudAlerta: num(req.body.longitudAlerta),
       comentarios: str(req.body.comentarios).slice(0, 1000), imagen,
     });
-    ok(res, { notificados });
+    ok(res, notificados);
   }));
 
   // La app descarga la foto con GET y las mismas credenciales.
