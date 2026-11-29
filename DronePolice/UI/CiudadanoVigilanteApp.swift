@@ -37,8 +37,7 @@ struct RootView: View {
     var body: some View {
         Group {
             if session.isLoggedIn {
-                LegacyTabsView()
-                    .ignoresSafeArea()
+                MainTabView()
                     .transition(.opacity)
             } else {
                 NavigationStack { LoginView() }
@@ -49,11 +48,37 @@ struct RootView: View {
     }
 }
 
-/// Pestañas que todavía están en UIKit (Alerta, Códigos, Usuarios, Configuración).
-/// Se irán reemplazando por vistas SwiftUI en las siguientes fases de la migración.
-struct LegacyTabsView: UIViewControllerRepresentable {
+/// Pestañas principales. Alerta ya es SwiftUI; Códigos, Usuarios y Configuración siguen en UIKit
+/// (storyboard Main) y se irán reemplazando en las siguientes fases.
+struct MainTabView: View {
+    enum Tab { case alerta, codigos, usuarios, configuracion }
+    @State private var tab: Tab = .alerta
+
+    var body: some View {
+        TabView(selection: $tab) {
+            AlertaView()
+                .tabItem { Label("Alerta", systemImage: "exclamationmark.shield.fill") }
+                .tag(Tab.alerta)
+            LegacyScreen(id: "TabCodigos")
+                .tabItem { Label("Códigos", systemImage: "qrcode") }
+                .tag(Tab.codigos)
+            LegacyScreen(id: "TabUsuarios")
+                .tabItem { Label("Usuarios", systemImage: "person.2.fill") }
+                .tag(Tab.usuarios)
+            LegacyScreen(id: "TabConfiguracion")
+                .tabItem { Label("Configuración", systemImage: "gearshape.fill") }
+                .tag(Tab.configuracion)
+        }
+        .tint(.marino)
+    }
+}
+
+/// Pantalla UIKit del storyboard Main, por su Storyboard ID.
+struct LegacyScreen: UIViewControllerRepresentable {
+    let id: String
+
     func makeUIViewController(context: Context) -> UIViewController {
-        UIStoryboard(name: "Main", bundle: nil).instantiateViewController(withIdentifier: "TabBar")
+        UIStoryboard(name: "Main", bundle: nil).instantiateViewController(withIdentifier: id)
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}

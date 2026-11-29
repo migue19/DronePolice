@@ -441,7 +441,7 @@
         <!--Codigos-->
         <scene sceneID="VLX-uQ-REr">
             <objects>
-                <viewController id="trj-Fc-09o" customClass="GenerarQRViewController" customModule="DronePolice" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController storyboardIdentifier="TabCodigos" id="trj-Fc-09o" customClass="GenerarQRViewController" customModule="DronePolice" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="UE9-Do-wnc">
                         <rect key="frame" x="0.0" y="0.0" width="375" height="618"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -483,7 +483,7 @@
         <!--Usuarios-->
         <scene sceneID="HS9-ki-2cM">
             <objects>
-                <viewController id="bhQ-Wb-Lxm" customClass="AdminUserViewController" customModule="DronePolice" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController storyboardIdentifier="TabUsuarios" id="bhQ-Wb-Lxm" customClass="AdminUserViewController" customModule="DronePolice" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="eIm-HN-ywV">
                         <rect key="frame" x="0.0" y="0.0" width="375" height="618"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -1752,7 +1752,7 @@
         <!--Configuracion-->
         <scene sceneID="84M-Gr-GPf">
             <objects>
-                <navigationController automaticallyAdjustsScrollViewInsets="NO" id="akh-KD-nQl" sceneMemberID="viewController">
+                <navigationController storyboardIdentifier="TabConfiguracion" automaticallyAdjustsScrollViewInsets="NO" id="akh-KD-nQl" sceneMemberID="viewController">
                     <tabBarItem key="tabBarItem" title="Configuracion" image="configu" id="s9d-a7-d4o"/>
                     <toolbarItems/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" misplaced="YES" id="BrJ-mP-1jH">

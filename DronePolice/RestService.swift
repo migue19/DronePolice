@@ -466,6 +466,9 @@ class RestService{
         ]
         restConnection.SendRequestService(url: Path.GENERARCODIGO, body: parameters, secure: true, method: .post) { (response, error) in
             guard let data = response else {
+                // Sin esto el indicador de carga se quedaba para siempre ante un error del servidor o de red.
+                let fallo: Error = NSError(domain: "service Error", code: -1, userInfo: [NSLocalizedDescriptionKey: error ?? "Sin respuesta"])
+                DispatchQueue.main.async { completionHandler(nil, fallo) }
                 return
             }
             do {
