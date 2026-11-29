@@ -592,10 +592,11 @@
 			};
 			buildConfigurationList = 7DAD18C21ED439B2009B37E5 /* Build configuration list for PBXProject "DronePolice" */;
 			compatibilityVersion = "Xcode 3.2";
-			developmentRegion = en;
+			developmentRegion = es;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				es,
 				Base,
 			);
 			mainGroup = 7DAD18BE1ED439B2009B37E5;

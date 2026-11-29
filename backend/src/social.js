@@ -15,6 +15,11 @@ const PROVEEDORES = {
     jwks: 'https://limited.facebook.com/.well-known/oauth/openid/jwks/',
     emisores: ['https://www.facebook.com', 'https://limited.facebook.com'],
   },
+  apple: {
+    // Sign in with Apple: identityToken de ASAuthorizationAppleIDCredential (audiencia = bundle ID).
+    jwks: 'https://appleid.apple.com/auth/keys',
+    emisores: ['https://appleid.apple.com'],
+  },
 };
 
 export class TokenInvalido extends Error {}
@@ -31,11 +36,12 @@ async function fetchJwksPorRed(url) {
  * @param {object} opts
  * @param {string[]} opts.googleClientIds  Client IDs de OAuth de la app iOS (audiencia válida del token de Google).
  * @param {string[]} opts.facebookAppIds   App ID(s) de Meta (audiencia del token de Facebook).
+ * @param {string[]} [opts.appleBundleIds] Bundle ID(s) de la app iOS (audiencia del token de Apple).
  * @param {(url: string) => Promise<{keys: object[]}>} [opts.fetchJwks]  Inyectable para pruebas.
  */
-export function createSocialVerifier({ googleClientIds, facebookAppIds, fetchJwks = fetchJwksPorRed }) {
+export function createSocialVerifier({ googleClientIds, facebookAppIds, appleBundleIds = [], fetchJwks = fetchJwksPorRed }) {
   const cache = new Map(); // url -> { keys, hasta }
-  const audiencias = { google: googleClientIds, facebook: facebookAppIds };
+  const audiencias = { google: googleClientIds, facebook: facebookAppIds, apple: appleBundleIds };
 
   async function llave(url, kid) {
     let entrada = cache.get(url);
@@ -50,8 +56,11 @@ export function createSocialVerifier({ googleClientIds, facebookAppIds, fetchJwk
     return crypto.createPublicKey({ key: jwk, format: 'jwk' });
   }
 
-  /** Devuelve { sub, email, emailVerificado, nombre, apellido } o lanza TokenInvalido. */
-  return async function verificar(red, token) {
+  /**
+   * Devuelve { sub, email, emailVerificado, nombre, apellido } o lanza TokenInvalido.
+   * `nonce` (Apple): el valor original; el token debe traer su sha256, para que no se pueda reutilizar.
+   */
+  return async function verificar(red, token, { nonce } = {}) {
     const p = PROVEEDORES[red];
     const aud = audiencias[red] || [];
     if (!p || !aud.length) throw new TokenInvalido('Red social no soportada');
@@ -80,12 +89,16 @@ export function createSocialVerifier({ googleClientIds, facebookAppIds, fetchJwk
     if (typeof payload.exp !== 'number' || payload.exp < ahora - 60) throw new TokenInvalido('Token vencido');
     if (typeof payload.iat === 'number' && payload.iat > ahora + 300) throw new TokenInvalido('Token del futuro');
     if (!payload.sub) throw new TokenInvalido('Token sin usuario');
+    if (red === 'apple') {
+      const esperado = crypto.createHash('sha256').update(String(nonce || '')).digest('hex');
+      if (!nonce || payload.nonce !== esperado) throw new TokenInvalido('Nonce inválido');
+    }
 
     const email = typeof payload.email === 'string' ? payload.email.trim() : '';
     return {
       sub: String(payload.sub),
       email,
-      // Google lo indica explícitamente; Facebook sólo entrega correos ya confirmados.
+      // Google y Apple lo indican en el token; Facebook sólo entrega correos ya confirmados.
       emailVerificado: Boolean(email) && (red === 'facebook' || payload.email_verified === true || payload.email_verified === 'true'),
       nombre: payload.given_name || '',
       apellido: payload.family_name || '',

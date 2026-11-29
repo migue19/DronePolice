@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>es</string>
 	<key>CFBundleDisplayName</key>
 	<string>Ciudadano Vigilante</string>
 	<key>CFBundleExecutable</key>
@@ -12,6 +12,10 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>es</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -31,7 +35,7 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.619319322542-8qn9ojar105ipnh49k211sp5u24v2d9e</string>
+				<string>com.googleusercontent.apps.1003991580884-lpeclqbqe1e7kf22vfdmhdfrqqbk34nf</string>
 			</array>
 		</dict>
 	</array>
@@ -46,7 +50,7 @@
 	<key>FirebaseAppDelegateProxyEnabled</key>
 	<true/>
 	<key>GIDClientID</key>
-	<string>619319322542-8qn9ojar105ipnh49k211sp5u24v2d9e.apps.googleusercontent.com</string>
+	<string>1003991580884-lpeclqbqe1e7kf22vfdmhdfrqqbk34nf.apps.googleusercontent.com</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSApplicationQueriesSchemes</key>

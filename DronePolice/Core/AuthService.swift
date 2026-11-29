@@ -2,11 +2,12 @@
 //  AuthService.swift
 //  DronePolice
 //
-//  Inicio de sesión y registro (correo, Google y Facebook) contra el backend.
+//  Inicio de sesión y registro (correo, Google, Facebook y Apple) contra el backend.
 //  Firebase Auth se mantiene como antes, pero ya no bloquea: el backend es quien valida.
 //
 
 import UIKit
+import AuthenticationServices
 import CryptoKit
 import FirebaseAuth
 import FirebaseMessaging
@@ -161,6 +162,39 @@ final class AuthService {
                          foto: perfil.imageURL(forMode: .normal, size: CGSize(width: 400, height: 400)))
     }
 
+    // MARK: Apple
+
+    /// Nonce de la petición de Apple en curso. El botón pide su sha256; el backend recibe el original.
+    private var nonceApple: String?
+
+    /// Para `SignInWithAppleButton(onRequest:)`.
+    func prepararApple(_ request: ASAuthorizationAppleIDRequest) {
+        let nonce = Self.nonceAleatorio()
+        nonceApple = nonce
+        request.requestedScopes = [.fullName, .email]
+        request.nonce = Self.sha256(nonce)
+    }
+
+    /// Para `SignInWithAppleButton(onCompletion:)`. Apple sólo da nombre y correo la primera vez;
+    /// el servidor los guarda y los devuelve en los siguientes accesos.
+    func loginApple(_ resultado: Result<ASAuthorization, Error>) async throws {
+        let autorizacion: ASAuthorization
+        switch resultado {
+        case .success(let a): autorizacion = a
+        case .failure(let error as ASAuthorizationError) where error.code == .canceled: throw AuthError.cancelado
+        case .failure(let error): throw error
+        }
+        guard let credencial = autorizacion.credential as? ASAuthorizationAppleIDCredential,
+              let datos = credencial.identityToken, let idToken = String(data: datos, encoding: .utf8),
+              let nonce = nonceApple else { throw APIError.respuestaInvalida }
+        nonceApple = nil
+        let apellidos = Self.apellidos(credencial.fullName?.familyName ?? "")
+        try await social(email: credencial.email ?? "", nombre: credencial.fullName?.givenName ?? "",
+                         apePaterno: apellidos.paterno, apeMaterno: apellidos.materno,
+                         idSocial: credencial.user, red: "apple", token: ("idToken", idToken),
+                         extra: ["nonce": nonce], foto: nil)
+    }
+
     private static func nonceAleatorio(_ largo: Int = 32) -> String {
         let letras = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
         return String((0..<largo).map { _ in letras.randomElement()! })
@@ -175,16 +209,22 @@ final class AuthService {
     /// `token` es el JWT del proveedor (`idToken` de Google o `authToken` de Facebook); el backend lo verifica
     /// y toma de ahí el id y el correo. Los demás datos sólo sirven para llenar el perfil.
     private func social(email: String, nombre: String, apePaterno: String, apeMaterno: String,
-                        idSocial: String, red: String, token: (campo: String, valor: String), foto: URL?) async throws {
+                        idSocial: String, red: String, token: (campo: String, valor: String),
+                        extra: [String: Any] = [:], foto: URL?) async throws {
         guard !idSocial.isEmpty else { throw APIError.respuestaInvalida }
         let loc = DeviceInfo.coordinate
-        let response: SocialLoginResponse = try await api.post(Path.REGISTRO_SOCIAL, [
+        let cuerpo: [String: Any] = [
             "email": email, "nombre": nombre, "apePaterno": apePaterno, "apeMaterno": apeMaterno,
             "idSocial": idSocial, "social": red, token.campo: token.valor, "imei": DeviceInfo.id,
             "fecha": APIClient.fecha, "latitud": loc.latitude, "longitud": loc.longitude,
-        ])
-        session.save(idUser: response.idSocial ?? idSocial, token: response.token, estatus: response.estatus, nombre: nombre,
-                     apePaterno: apePaterno, apeMaterno: apeMaterno, email: email, urlImage: foto?.absoluteString ?? "")
+        ].merging(extra) { _, nuevo in nuevo }
+        let response: SocialLoginResponse = try await api.post(Path.REGISTRO_SOCIAL, cuerpo)
+        // Se prefiere lo que guardó el servidor; lo del proveedor sólo si el servidor no tiene nada.
+        func dato(_ servidor: String?, _ local: String) -> String { (servidor?.isEmpty == false) ? servidor! : local }
+        session.save(idUser: response.idSocial ?? idSocial, token: response.token, estatus: response.estatus,
+                     nombre: dato(response.nombre, nombre), apePaterno: dato(response.apePaterno, apePaterno),
+                     apeMaterno: dato(response.apeMaterno, apeMaterno), email: dato(response.email, email),
+                     urlImage: foto?.absoluteString ?? "")
         if let foto { Task.detached { await Self.guardarFoto(foto) } }
         await registrarDispositivo()
     }

@@ -33,9 +33,12 @@ async function main() {
   initPush();
   const port = Number(env('PORT', 3000));
   const verificarSocial = createSocialVerifier({
-    // Client IDs de OAuth de la app iOS. Se acepta el del proyecto anterior mientras se migra al nuevo.
-    googleClientIds: lista(env('GOOGLE_CLIENT_IDS', '619319322542-8qn9ojar105ipnh49k211sp5u24v2d9e.apps.googleusercontent.com')),
+    // Client IDs de OAuth de la app iOS.
+    googleClientIds: lista(env('GOOGLE_CLIENT_IDS',
+      '1003991580884-lpeclqbqe1e7kf22vfdmhdfrqqbk34nf.apps.googleusercontent.com,' + // proyecto ciudadano-vigilante-6f4e8
+      '619319322542-8qn9ojar105ipnh49k211sp5u24v2d9e.apps.googleusercontent.com')), // proyecto anterior (apps ya instaladas)
     facebookAppIds: lista(env('FACEBOOK_APP_IDS', '1808759749453243')),
+    appleBundleIds: lista(env('APPLE_BUNDLE_IDS', 'com.inovaweb.DronePolice')),
   });
   const server = createApp({ pool, config, mailer: createMailer(), verificarSocial }).listen(port, () => console.log(`[api] Escuchando en :${port}`));
   const stop = () => server.close(() => pool.end().then(() => process.exit(0)));

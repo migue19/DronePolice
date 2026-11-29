@@ -24,6 +24,11 @@ struct SocialLoginResponse: Decodable {
     var token: String
     /// Id del usuario en Google/Facebook según el token verificado; es el usuario de Basic Auth.
     var idSocial: String?
+    /// Perfil guardado en el servidor (Apple sólo manda el nombre la primera vez).
+    var email: String?
+    var nombre: String?
+    var apePaterno: String?
+    var apeMaterno: String?
 }
 
 /// Cuerpo de error del backend en respuestas 4xx/5xx: `{ "error": "…" }`.

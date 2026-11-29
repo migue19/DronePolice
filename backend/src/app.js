@@ -167,13 +167,13 @@ export function createApp({
       return ok(res, { verificacionPendiente: true });
     }
 
-    // Registro / acceso con Google o Facebook. Sólo se confía en el id y el correo que vienen dentro del
+    // Registro / acceso con Google, Facebook o Apple. Sólo se confía en el id y el correo que vienen dentro del
     // token firmado por el proveedor (`idToken` de Google, `authToken` de Limited Login de Facebook);
     // lo que mande la app aparte se ignora.
-    if (social !== 'google' && social !== 'facebook') return fail(res, 'Faltan datos de la red social');
+    if (!['google', 'facebook', 'apple'].includes(social)) return fail(res, 'Faltan datos de la red social');
     let ident;
     try {
-      ident = await verificarSocial(social, social === 'google' ? b.idToken : b.authToken);
+      ident = await verificarSocial(social, social === 'facebook' ? b.authToken : b.idToken, { nonce: str(b.nonce) });
     } catch (e) {
       if (!(e instanceof TokenInvalido)) throw e;
       return fail(res, 'No pudimos confirmar tu cuenta. Actualiza la app e intenta de nuevo.', 401);
@@ -211,8 +211,15 @@ export function createApp({
       userId = rows[0].id;
     }
     await registerImei(userId, b.imei);
+    // Apple sólo manda el nombre la primera vez: se devuelve el perfil guardado para que la app lo muestre.
+    const guardado = (await pool.query(
+      'SELECT email, nombre, ape_paterno, ape_materno FROM usuarios WHERE id = $1', [userId])).rows[0];
     // La app debe usar este `idSocial` como usuario de Basic Auth.
-    ok(res, { token: await newSession(userId), idSocial: sub });
+    ok(res, {
+      token: await newSession(userId), idSocial: sub,
+      email: guardado.email.endsWith('@sin-correo.ciudadanovigilante') ? '' : guardado.email,
+      nombre: guardado.nombre || '', apePaterno: guardado.ape_paterno || '', apeMaterno: guardado.ape_materno || '',
+    });
   }));
 
   // --- Verificación de correo -------------------------------------------------

@@ -19,6 +19,7 @@ let pool, server, url;
 const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
 const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256', use: 'sig' };
 const GOOGLE_AUD = 'cliente-ios.apps.googleusercontent.com';
+const APPLE_AUD = 'com.inovaweb.DronePolice';
 const FB_AUD = '1808759749453243';
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 function firmar(claims, { llave = privateKey, kid = 'k1' } = {}) {
@@ -28,6 +29,8 @@ function firmar(claims, { llave = privateKey, kid = 'k1' } = {}) {
 }
 const tokenGoogle = (c) => firmar({ iss: 'https://accounts.google.com', aud: GOOGLE_AUD, ...c });
 const tokenFacebook = (c) => firmar({ iss: 'https://www.facebook.com', aud: FB_AUD, ...c });
+const sha256hex = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const tokenApple = (c) => firmar({ iss: 'https://appleid.apple.com', aud: APPLE_AUD, ...c });
 // Correo de prueba: guarda lo enviado en lugar de mandarlo.
 const enviados = [];
 const mailer = { enabled: true, send: async (m) => { enviados.push(m); } };
@@ -59,7 +62,8 @@ before(async () => {
     },
     mailer,
     verificarSocial: createSocialVerifier({
-      googleClientIds: [GOOGLE_AUD], facebookAppIds: [FB_AUD], fetchJwks: async () => ({ keys: [jwk] }),
+      googleClientIds: [GOOGLE_AUD], facebookAppIds: [FB_AUD], appleBundleIds: [APPLE_AUD],
+      fetchJwks: async () => ({ keys: [jwk] }),
     }),
   });
   await new Promise((r) => { server = app.listen(0, r); });
@@ -229,6 +233,27 @@ test('Facebook sin correo crea una cuenta propia y el registro con correo no pue
   await call('/registro', { email: 'zoe@example.com', password: 'secreta1', social: 'google', idSocial: 'G-777', ...loc });
   const z = await pool.query("SELECT social, id_social FROM usuarios WHERE email = 'zoe@example.com'");
   assert.deepEqual([z.rows[0].social, z.rows[0].id_social], ['', 'zoe@example.com']);
+});
+
+test('Sign in with Apple: token válido con nonce, y rechazo sin nonce o con otro nonce', { skip }, async () => {
+  const nonce = 'nonce-aleatorio-123';
+  const idToken = tokenApple({ sub: 'APL-1', email: 'x1@privaterelay.appleid.com', email_verified: 'true', nonce: sha256hex(nonce) });
+  const ok1 = await call('/registro', { social: 'apple', idToken, nonce, nombre: 'Iris', apePaterno: 'Mar', ...loc });
+  assert.equal(ok1.body.estatus, 1);
+  assert.equal(ok1.body.idSocial, 'APL-1');
+  const { rows } = await pool.query("SELECT nombre, ape_paterno, email_verificado FROM usuarios WHERE id_social = 'APL-1'");
+  assert.deepEqual([rows[0].nombre, rows[0].ape_paterno, rows[0].email_verificado], ['Iris', 'Mar', true]);
+
+  // Segunda vez Apple ya no manda el nombre: se entra a la misma cuenta.
+  const ok2 = await call('/registro', { social: 'apple', idToken, nonce, ...loc });
+  assert.equal(ok2.body.estatus, 1);
+  assert.deepEqual([ok2.body.nombre, ok2.body.apePaterno, ok2.body.email], ['Iris', 'Mar', 'x1@privaterelay.appleid.com']);
+  assert.equal((await pool.query("SELECT count(*)::int AS n FROM usuarios WHERE id_social = 'APL-1'")).rows[0].n, 1);
+
+  assert.equal((await call('/registro', { social: 'apple', idToken, ...loc })).status, 401, 'sin nonce');
+  assert.equal((await call('/registro', { social: 'apple', idToken, nonce: 'otro', ...loc })).status, 401, 'nonce distinto');
+  const ajeno = firmar({ iss: 'https://appleid.apple.com', aud: 'com.otra.app', sub: 'APL-2', nonce: sha256hex(nonce) });
+  assert.equal((await call('/registro', { social: 'apple', idToken: ajeno, nonce, ...loc })).status, 401, 'otra app');
 });
 
 test('rechaza credenciales inválidas', { skip }, async () => {

@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import AuthenticationServices
 
 @MainActor
 @Observable
@@ -18,6 +19,7 @@ final class LoginViewModel {
     func entrar() async { await run { try await AuthService.shared.login(email: self.email, password: self.password) } }
     func google() async { await run { try await AuthService.shared.loginGoogle() } }
     func facebook() async { await run { try await AuthService.shared.loginFacebook() } }
+    func apple(_ resultado: Result<ASAuthorization, Error>) async { await run { try await AuthService.shared.loginApple(resultado) } }
 
     private func run(_ action: @escaping () async throws -> Void) async {
         guard !cargando else { return }
@@ -80,6 +82,15 @@ struct LoginView: View {
                         Text("o continúa con").font(.brand(14)).foregroundStyle(.white.opacity(0.7)).fixedSize()
                         Rectangle().fill(.white.opacity(0.25)).frame(height: 1)
                     }
+
+                    SignInWithAppleButton(.continue) { request in
+                        AuthService.shared.prepararApple(request)
+                    } onCompletion: { resultado in
+                        Task { await model.apple(resultado) }
+                    }
+                    .signInWithAppleButtonStyle(.white)
+                    .frame(height: 50)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
                     HStack(spacing: 12) {
                         Button { Task { await model.google() } } label: {
