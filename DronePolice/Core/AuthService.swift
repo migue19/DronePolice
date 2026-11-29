@@ -63,7 +63,8 @@ final class AuthService {
         await registrarDispositivo()
     }
 
-    func registrar(_ form: RegistroForm) async throws {
+    /// Crea la cuenta y devuelve el correo al que llegó el código de verificación.
+    func registrar(_ form: RegistroForm) async throws -> String {
         let f = RegistroForm(nombre: form.nombre.trimmed, apePaterno: form.apePaterno.trimmed, apeMaterno: form.apeMaterno.trimmed,
                              telefono: form.telefono.trimmed, email: form.email.trimmed, password: form.password,
                              confirmacion: form.confirmacion)
@@ -75,17 +76,34 @@ final class AuthService {
         guard f.password == f.confirmacion else { throw AuthError.validacion("Las contraseñas no coinciden.") }
 
         let loc = DeviceInfo.coordinate
-        let response: RegisterResponse = try await api.post(Path.REGISTRO_SOCIAL, [
+        let _: RegisterResponse = try await api.post(Path.REGISTRO_SOCIAL, [
             "email": f.email, "password": f.password, "nombre": f.nombre, "numCel": f.telefono,
             "apePaterno": f.apePaterno, "apeMaterno": f.apeMaterno, "idSocial": f.email, "social": "",
             "imei": DeviceInfo.id, "fecha": APIClient.fecha, "latitud": loc.latitude, "longitud": loc.longitude,
         ])
-        guard let token = response.token else { throw APIError.respuestaInvalida }
         await firebase { try await Auth.auth().createUser(withEmail: f.email, password: f.password) }
-        // El backend ya devuelve la sesión: se entra directo, sin volver a escribir los datos.
-        session.save(idUser: f.email, token: token, estatus: response.estatus ?? 1, nombre: f.nombre,
-                     apePaterno: f.apePaterno, apeMaterno: f.apeMaterno, email: f.email, urlImage: "")
+        // Sin sesión todavía: el backend mandó un código al correo y se entra al confirmarlo (`verificar`).
+        return f.email
+    }
+
+    // MARK: Verificación de correo
+
+    /// Confirma el código de 6 dígitos; si es correcto el backend devuelve la sesión y se entra a la app.
+    func verificar(email: String, codigo rawCodigo: String) async throws {
+        let codigo = rawCodigo.filter(\.isNumber)
+        guard codigo.count == 6 else { throw AuthError.validacion("El código tiene 6 dígitos.") }
+        let response: LoginResponse = try await api.post(Path.VERIFICARCORREO, [
+            "email": email, "codigo": codigo, "imei": DeviceInfo.id, "fecha": APIClient.fecha,
+        ])
+        guard let token = response.token else { throw APIError.respuestaInvalida }
+        let partes = Self.partesDelNombre(response.nombre ?? "")
+        session.save(idUser: email, token: token, estatus: response.estatus ?? 1, nombre: partes.nombre,
+                     apePaterno: partes.paterno, apeMaterno: partes.materno, email: email, urlImage: "")
         await registrarDispositivo()
+    }
+
+    func reenviarCodigo(email: String) async throws {
+        let _: Vacio = try await api.post(Path.REENVIARCODIGO, ["email": email, "fecha": APIClient.fecha])
     }
 
     // MARK: Google

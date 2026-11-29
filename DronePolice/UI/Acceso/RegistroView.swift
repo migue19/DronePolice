@@ -11,14 +11,15 @@ final class RegistroViewModel {
     var form = RegistroForm()
     var cargando = false
     var banner: Banner?
+    /// Correo al que se mandó el código; al llenarse se abre la pantalla de verificación.
+    var verificar: String?
 
     func registrar() async {
         guard !cargando else { return }
         cargando = true
         defer { cargando = false }
         do {
-            try await AuthService.shared.registrar(form)
-            // Al guardarse la sesión, la raíz de la app cambia sola a la pantalla principal.
+            verificar = try await AuthService.shared.registrar(form)
         } catch {
             banner = Banner(kind: .error, text: error.localizedDescription)
         }
@@ -83,6 +84,7 @@ struct RegistroView: View {
         .tint(.marino)
         .banner($model.banner)
         .loading(model.cargando)
+        .navigationDestination(item: $model.verificar) { email in VerificarCorreoView(email: email) }
     }
 
     @ViewBuilder

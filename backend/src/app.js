@@ -8,6 +8,7 @@ import bcrypt from 'bcryptjs';
 import rateLimit from 'express-rate-limit';
 import { ESTADOS } from './estados.js';
 import { sendAlert, pushEnabled } from './push.js';
+import { correoVerificacion } from './mail.js';
 
 export const BASE = '/dronpolice-core/secured/dronpoliceService';
 
@@ -35,7 +36,7 @@ function parseBasic(req) {
   return { user: raw.slice(0, i), pass: raw.slice(i + 1) };
 }
 
-export function createApp({ pool, config }) {
+export function createApp({ pool, config, mailer = { enabled: false, send: async () => {} } }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 'loopback');
@@ -48,7 +49,7 @@ export function createApp({ pool, config }) {
   app.get('/dronpolice-core/health', async (_req, res) => {
     try {
       await pool.query('SELECT 1');
-      res.json({ ok: true, push: pushEnabled() });
+      res.json({ ok: true, push: pushEnabled(), mail: mailer.enabled });
     } catch {
       res.status(503).json({ ok: false });
     }
@@ -106,6 +107,14 @@ export function createApp({ pool, config }) {
     if (!user || !user.password_hash || !(await bcrypt.compare(passwordMd5, user.password_hash))) {
       return fail(res, 'Usuario o contraseña incorrectos');
     }
+    if (!user.email_verificado) {
+      // Si el último código se mandó hace más de un minuto, se manda otro para que no se quede atorado.
+      await enviarCodigo(user, { soloSiPasoUnMinuto: true }).catch((e) => console.error('[mail]', e.message));
+      return res.status(403).json({
+        estatus: 0, verificacionPendiente: true,
+        error: 'Confirma tu correo: escribe el código que te enviamos.',
+      });
+    }
     const token = await newSession(user.id);
     await registerImei(user.id, req.body.imei);
     ok(res, { token, nombre: [user.nombre, user.ape_paterno, user.ape_materno].filter(Boolean).join(' ') });
@@ -124,16 +133,34 @@ export function createApp({ pool, config }) {
     if (password) {
       // Registro con correo y contraseña (la app manda la contraseña en claro aquí y en MD5 al iniciar sesión).
       if (password.length < 6) return fail(res, 'La contraseña debe tener al menos 6 caracteres');
-      const exists = await pool.query('SELECT 1 FROM usuarios WHERE lower(email) = lower($1)', [email]);
-      if (exists.rowCount) return fail(res, 'El correo ya está registrado');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(res, 'Revisa el correo electrónico');
+      if (!mailer.enabled) return fail(res, 'Por ahora no podemos enviar correos de verificación. Intenta más tarde.', 503);
+      const exists = await pool.query('SELECT id, email_verificado FROM usuarios WHERE lower(email) = lower($1)', [email]);
       const hash = await bcrypt.hash(md5(password), 10);
-      const { rows } = await pool.query(
-        `INSERT INTO usuarios (email, password_hash, nombre, ape_paterno, ape_materno, num_cel, id_social, social, qr)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
-        [email, hash, ...perfil, idSocial, social, newQr()],
-      );
-      await registerImei(rows[0].id, b.imei);
-      return ok(res, { token: await newSession(rows[0].id) });
+      let user;
+      if (exists.rowCount && exists.rows[0].email_verificado) {
+        return fail(res, 'El correo ya está registrado');
+      } else if (exists.rowCount) {
+        // Cuenta sin confirmar (quizá la registró alguien más con este correo): se reemplaza y sólo
+        // se activa con el código que llega al correo.
+        const { rows } = await pool.query(
+          `UPDATE usuarios SET password_hash=$2, nombre=$3, ape_paterno=$4, ape_materno=$5, num_cel=$6, actualizado=now()
+           WHERE id=$1 RETURNING id, nombre`,
+          [exists.rows[0].id, hash, ...perfil],
+        );
+        user = { ...rows[0], email };
+        await pool.query('DELETE FROM sesiones WHERE usuario_id = $1', [user.id]);
+      } else {
+        const { rows } = await pool.query(
+          `INSERT INTO usuarios (email, password_hash, nombre, ape_paterno, ape_materno, num_cel, id_social, social, qr, email_verificado)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,FALSE) RETURNING id, nombre`,
+          [email, hash, ...perfil, idSocial, social, newQr()],
+        );
+        user = { ...rows[0], email };
+      }
+      await enviarCodigo(user);
+      // Sin sesión: se entra hasta confirmar el correo con /verificarCorreo.
+      return ok(res, { verificacionPendiente: true });
     }
 
     // Registro / acceso con Google o Facebook: si ya existe, es un login.
@@ -146,19 +173,76 @@ export function createApp({ pool, config }) {
     if (found.rowCount) {
       userId = found.rows[0].id;
       await pool.query(
-        'UPDATE usuarios SET id_social = $1, social = $2, actualizado = now() WHERE id = $3',
+        // Google y Facebook ya verificaron el correo.
+        'UPDATE usuarios SET id_social = $1, social = $2, email_verificado = TRUE, actualizado = now() WHERE id = $3',
         [idSocial, social, userId],
       );
     } else {
       const { rows } = await pool.query(
-        `INSERT INTO usuarios (email, nombre, ape_paterno, ape_materno, num_cel, id_social, social, qr)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+        `INSERT INTO usuarios (email, nombre, ape_paterno, ape_materno, num_cel, id_social, social, qr, email_verificado)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,TRUE) RETURNING id`,
         [email, ...perfil, idSocial, social, newQr()],
       );
       userId = rows[0].id;
     }
     await registerImei(userId, b.imei);
     ok(res, { token: await newSession(userId) });
+  }));
+
+  // --- Verificación de correo -------------------------------------------------
+  const CODIGO_MINUTOS = 30;
+  const MAX_INTENTOS = 5;
+
+  /** Genera un código nuevo, guarda su hash y lo manda por correo. */
+  async function enviarCodigo(user, { soloSiPasoUnMinuto = false } = {}) {
+    if (soloSiPasoUnMinuto) {
+      const { rows } = await pool.query(
+        "SELECT 1 FROM verificaciones_correo WHERE usuario_id = $1 AND enviado > now() - interval '1 minute'", [user.id]);
+      if (rows.length) return false;
+    }
+    const codigo = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+    await pool.query(
+      `INSERT INTO verificaciones_correo (usuario_id, codigo_hash, expira, intentos, enviado)
+       VALUES ($1, $2, now() + make_interval(mins => $3), 0, now())
+       ON CONFLICT (usuario_id) DO UPDATE SET codigo_hash = EXCLUDED.codigo_hash, expira = EXCLUDED.expira,
+         intentos = 0, enviado = now()`,
+      [user.id, sha256(codigo), CODIGO_MINUTOS],
+    );
+    await mailer.send({ to: user.email, ...correoVerificacion({ nombre: user.nombre, codigo }) });
+    return true;
+  }
+
+  r.post('/verificarCorreo', loginLimiter, publicAuth, wrap(async (req, res) => {
+    const email = str(req.body.email);
+    const codigo = str(req.body.codigo).replace(/\D/g, '');
+    const { rows } = await pool.query(
+      `SELECT u.*, v.codigo_hash, v.expira < now() AS vencido, v.intentos
+       FROM usuarios u LEFT JOIN verificaciones_correo v ON v.usuario_id = u.id
+       WHERE lower(u.email) = lower($1)`, [email]);
+    const user = rows[0];
+    if (!user || user.email_verificado || !user.codigo_hash) return fail(res, 'El código no es válido. Pide uno nuevo.');
+    if (user.vencido) return fail(res, 'El código ya venció. Pide uno nuevo.');
+    if (user.intentos >= MAX_INTENTOS) return fail(res, 'Demasiados intentos. Pide un código nuevo.');
+    if (codigo.length !== 6 || !safeEqual(sha256(codigo), user.codigo_hash)) {
+      await pool.query('UPDATE verificaciones_correo SET intentos = intentos + 1 WHERE usuario_id = $1', [user.id]);
+      return fail(res, 'El código es incorrecto.');
+    }
+    await pool.query('UPDATE usuarios SET email_verificado = TRUE, actualizado = now() WHERE id = $1', [user.id]);
+    await pool.query('DELETE FROM verificaciones_correo WHERE usuario_id = $1', [user.id]);
+    await registerImei(user.id, req.body.imei);
+    ok(res, {
+      token: await newSession(user.id),
+      nombre: [user.nombre, user.ape_paterno, user.ape_materno].filter(Boolean).join(' '),
+    });
+  }));
+
+  r.post('/reenviarCodigo', loginLimiter, publicAuth, wrap(async (req, res) => {
+    if (!mailer.enabled) return fail(res, 'Por ahora no podemos enviar correos. Intenta más tarde.', 503);
+    const { rows } = await pool.query(
+      'SELECT id, email, nombre FROM usuarios WHERE lower(email) = lower($1) AND NOT email_verificado', [str(req.body.email)]);
+    // Misma respuesta exista o no la cuenta, para no revelar qué correos están registrados.
+    if (rows[0]) await enviarCodigo(rows[0], { soloSiPasoUnMinuto: true });
+    ok(res);
   }));
 
   async function newSession(userId) {

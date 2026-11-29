@@ -5,7 +5,9 @@
   "description": "Backend de DronePolice: mismo contrato que dronpolice-core original",
   "type": "module",
   "main": "src/server.js",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test test/*.test.js"
@@ -15,6 +17,7 @@
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
     "firebase-admin": "^13.0.2",
+    "nodemailer": "10.4.1",
     "pg": "^8.13.1"
   }
 }

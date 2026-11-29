@@ -15,7 +15,8 @@ struct LoginResponse: Decodable {
 
 struct RegisterResponse: Decodable {
     var estatus: Int?
-    var token: String?
+    /// Siempre `true` en el registro con correo: no hay sesión hasta confirmar el código.
+    var verificacionPendiente: Bool?
 }
 
 struct SocialLoginResponse: Decodable {

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import pg from 'pg';
 import { createApp } from './app.js';
 import { initPush } from './push.js';
+import { createMailer } from './mail.js';
 
 const env = (k, d) => process.env[k] ?? d;
 
@@ -29,7 +30,7 @@ async function main() {
   }
   initPush();
   const port = Number(env('PORT', 3000));
-  const server = createApp({ pool, config }).listen(port, () => console.log(`[api] Escuchando en :${port}`));
+  const server = createApp({ pool, config, mailer: createMailer() }).listen(port, () => console.log(`[api] Escuchando en :${port}`));
   const stop = () => server.close(() => pool.end().then(() => process.exit(0)));
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);

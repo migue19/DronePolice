@@ -12,6 +12,8 @@ final class LoginViewModel {
     var password = ""
     var cargando = false
     var banner: Banner?
+    /// Cuenta que existe pero no ha confirmado su correo: se abre la pantalla del código.
+    var verificar: String?
 
     func entrar() async { await run { try await AuthService.shared.login(email: self.email, password: self.password) } }
     func google() async { await run { try await AuthService.shared.loginGoogle() } }
@@ -25,6 +27,8 @@ final class LoginViewModel {
             try await action()
         } catch let error as AuthError where error.errorDescription == nil {
             return // el usuario canceló
+        } catch APIError.correoSinVerificar {
+            verificar = email.trimmingCharacters(in: .whitespaces)
         } catch {
             banner = Banner(kind: .error, text: error.localizedDescription)
         }
@@ -107,6 +111,7 @@ struct LoginView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .banner($model.banner)
         .loading(model.cargando)
+        .navigationDestination(item: $model.verificar) { email in VerificarCorreoView(email: email) }
         .onAppear { LocationService.sharedInstance.startUpdatingLocation() }
     }
 }

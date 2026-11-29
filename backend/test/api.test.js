@@ -13,6 +13,10 @@ const DB = process.env.TEST_DATABASE_URL;
 const skip = !DB && 'TEST_DATABASE_URL no definido';
 
 let pool, server, url;
+// Correo de prueba: guarda lo enviado en lugar de mandarlo.
+const enviados = [];
+const mailer = { enabled: true, send: async (m) => { enviados.push(m); } };
+const ultimoCodigo = (to) => [...enviados].reverse().find((m) => m.to === to)?.subject.match(/\d{6}/)?.[0];
 const boot = 'Basic ' + Buffer.from('start@dronpolice.com:tok_1234567890').toString('base64');
 const basic = (u, p) => 'Basic ' + Buffer.from(`${u}:${p}`).toString('base64');
 const md5 = (s) => crypto.createHash('md5').update(s).digest('hex');
@@ -37,6 +41,7 @@ before(async () => {
       publicUrl: 'http://test', imagesDir: fs.mkdtempSync(path.join(os.tmpdir(), 'dp-')),
       bootstrapUser: 'start@dronpolice.com', bootstrapToken: 'tok_1234567890',
     },
+    mailer,
   });
   await new Promise((r) => { server = app.listen(0, r); });
   url = `http://127.0.0.1:${server.address().port}`;
@@ -51,30 +56,88 @@ after(async () => {
 const loc = { fecha: '2026-11-28', latitud: 19.04, longitud: -98.2 };
 let ana, beto; // { auth, qr }
 
-test('registro con correo, duplicado y login', { skip }, async () => {
-  const r = await call('/registro', {
+test('registro con correo exige confirmar el correo antes de entrar', { skip }, async () => {
+  const datos = {
     email: 'ana@example.com', password: 'secreta1', nombre: 'Ana', apePaterno: 'López', apeMaterno: 'Ruiz',
     numCel: '2221234567', idSocial: 'ana@example.com', social: '', imei: 'IMEI-ANA', ...loc,
-  });
+  };
+  const r = await call('/registro', datos);
   assert.equal(r.body.estatus, 1);
-  assert.equal(typeof r.body.token, 'string');
+  assert.equal(r.body.verificacionPendiente, true);
+  assert.equal(r.body.token, undefined, 'sin sesión hasta confirmar el correo');
   assert.equal(r.body.error, undefined, 'RegisterResponse falla si `error` viene con valor');
+  const codigo1 = ultimoCodigo('ana@example.com');
+  assert.match(codigo1, /^\d{6}$/);
+
+  // Con la contraseña correcta pero sin confirmar: 403 y no da sesión.
+  const sinConfirmar = await call('/acceso', { email: 'ana@example.com', password: md5('secreta1'), imei: 'IMEI-ANA', ...loc });
+  assert.equal(sinConfirmar.status, 403);
+  assert.equal(sinConfirmar.body.verificacionPendiente, true);
+  assert.equal(sinConfirmar.body.token, undefined);
+  assert.equal(enviados.filter((m) => m.to === 'ana@example.com').length, 1, 'no reenvía antes de un minuto');
+
+  // Si alguien registra el mismo correo sin confirmar, se reemplaza y llega otro código.
+  const otra = await call('/registro', { ...datos, password: 'secreta2' });
+  assert.equal(otra.body.verificacionPendiente, true);
+  const codigo = ultimoCodigo('ana@example.com');
+  assert.equal(enviados.filter((m) => m.to === 'ana@example.com').length, 2);
+
+  const mal = await call('/verificarCorreo', { email: 'ana@example.com', codigo: codigo === '000000' ? '111111' : '000000' });
+  assert.equal(mal.body.estatus, 0);
+  if (codigo1 !== codigo) {
+    const viejo = await call('/verificarCorreo', { email: 'ana@example.com', codigo: codigo1 });
+    assert.equal(viejo.body.estatus, 0, 'el código anterior ya no sirve');
+  }
+
+  const bien = await call('/verificarCorreo', { email: 'ANA@example.com', codigo, imei: 'IMEI-ANA' });
+  assert.equal(bien.body.estatus, 1);
+  assert.equal(typeof bien.body.token, 'string');
+  assert.equal(bien.body.nombre, 'Ana López Ruiz');
+
+  const otraVez = await call('/verificarCorreo', { email: 'ana@example.com', codigo });
+  assert.equal(otraVez.body.estatus, 0, 'el código es de un solo uso');
 
   const dup = await call('/registro', { email: 'ANA@example.com', password: 'otra123', idSocial: 'x', ...loc });
-  assert.equal(dup.body.estatus, 0);
+  assert.equal(dup.body.estatus, 0, 'ya confirmado: no se puede volver a registrar');
 
-  const bad = await call('/acceso', { email: 'ana@example.com', password: md5('mal'), imei: 'IMEI-ANA', ...loc });
-  assert.equal(bad.body.estatus, 0);
-  assert.ok(bad.body.error);
+  const viejaClave = await call('/acceso', { email: 'ana@example.com', password: md5('secreta1'), imei: 'IMEI-ANA', ...loc });
+  assert.equal(viejaClave.body.estatus, 0, 'vale la contraseña del último registro');
 
-  const login = await call('/acceso', { email: 'ana@example.com', password: md5('secreta1'), imei: 'IMEI-ANA', ...loc });
+  const login = await call('/acceso', { email: 'ana@example.com', password: md5('secreta2'), imei: 'IMEI-ANA', ...loc });
   assert.equal(login.body.estatus, 1);
   assert.equal(login.body.nombre, 'Ana López Ruiz');
   ana = { auth: basic('ana@example.com', login.body.token) };
 
-  // La sesión del registro sigue viva (varios dispositivos).
-  const otra = await call('/generarCodigo', loc, basic('ana@example.com', r.body.token));
-  assert.equal(otra.body.estatus, 0);
+  // La sesión de la verificación sigue viva (varios dispositivos).
+  const qr = await call('/generarCodigo', loc, basic('ana@example.com', bien.body.token));
+  assert.equal(qr.body.estatus, 0);
+});
+
+test('verificación: intentos máximos y reenvío sin revelar cuentas', { skip }, async () => {
+  await call('/registro', { email: 'eva@example.com', password: 'secreta1', nombre: 'Eva', idSocial: 'eva@example.com', ...loc });
+  const codigo = ultimoCodigo('eva@example.com');
+  const otro = codigo === '123456' ? '654321' : '123456';
+  for (let i = 0; i < 5; i++) await call('/verificarCorreo', { email: 'eva@example.com', codigo: otro });
+  const bloqueado = await call('/verificarCorreo', { email: 'eva@example.com', codigo });
+  assert.equal(bloqueado.body.estatus, 0, 'tras 5 intentos fallidos ni el bueno sirve');
+
+  // Reenvío: misma respuesta para un correo que no existe; no reenvía antes de un minuto.
+  assert.equal((await call('/reenviarCodigo', { email: 'nadie@example.com' })).body.estatus, 1);
+  const antes = enviados.length;
+  assert.equal((await call('/reenviarCodigo', { email: 'eva@example.com' })).body.estatus, 1);
+  assert.equal(enviados.length, antes);
+  await pool.query("UPDATE verificaciones_correo SET enviado = now() - interval '2 minutes'");
+  await call('/reenviarCodigo', { email: 'eva@example.com' });
+  const nuevo = ultimoCodigo('eva@example.com');
+  assert.equal(enviados.length, antes + 1);
+  assert.equal((await call('/verificarCorreo', { email: 'eva@example.com', codigo: nuevo })).body.estatus, 1);
+});
+
+test('un código vencido no sirve', { skip }, async () => {
+  await call('/registro', { email: 'leo@example.com', password: 'secreta1', idSocial: 'leo@example.com', ...loc });
+  const codigo = ultimoCodigo('leo@example.com');
+  await pool.query("UPDATE verificaciones_correo SET expira = now() - interval '1 minute'");
+  assert.equal((await call('/verificarCorreo', { email: 'leo@example.com', codigo })).body.estatus, 0);
 });
 
 test('registro social crea y luego inicia sesión', { skip }, async () => {
@@ -85,6 +148,8 @@ test('registro social crea y luego inicia sesión', { skip }, async () => {
   const b = await call('/registro', req);
   assert.equal(b.body.estatus, 1);
   assert.notEqual(a.body.token, b.body.token);
+  const { rows } = await pool.query("SELECT email_verificado FROM usuarios WHERE email = 'beto@example.com'");
+  assert.equal(rows[0].email_verificado, true, 'Google/Facebook ya verificaron el correo');
   beto = { auth: basic('G-123', b.body.token) };
 });
 

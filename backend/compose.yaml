@@ -29,6 +29,12 @@ services:
       DATABASE_URL: postgres://dronepolice:${POSTGRES_PASSWORD}@db:5432/dronepolice
       PUBLIC_URL: ${PUBLIC_URL:?Falta PUBLIC_URL en .env}
       GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/firebase.json
+      # Correo de verificación (Hostinger Mail). Sin estas variables el registro con correo queda desactivado.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
     volumes:
       - imagenes:/data/imagenes
       # Cuenta de servicio de Firebase (la carga Miguel). Si no existe, la API arranca sin notificaciones.

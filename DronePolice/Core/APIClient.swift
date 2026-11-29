@@ -12,10 +12,12 @@ import ConnectionLayer
 enum APIError: LocalizedError {
     case servidor(String)
     case respuestaInvalida
+    /// La cuenta existe pero todavía no confirma su correo (el backend responde 403 con `verificacionPendiente`).
+    case correoSinVerificar(String)
 
     var errorDescription: String? {
         switch self {
-        case .servidor(let mensaje): return mensaje
+        case .servidor(let mensaje), .correoSinVerificar(let mensaje): return mensaje
         case .respuestaInvalida: return "El servidor respondió algo inesperado. Intenta de nuevo."
         }
     }
@@ -25,6 +27,7 @@ enum APIError: LocalizedError {
 private struct Envelope: Decodable {
     let estatus: Int?
     let error: String?
+    let verificacionPendiente: Bool?
 }
 
 final class APIClient {
@@ -58,8 +61,11 @@ final class APIClient {
             HTTPHeaders.acceptJson,
         ])
         return try await withCheckedThrowingContinuation { continuation in
-            connection.connectionRequest(url: url, method: .post, headers: headers, parameters: body) { data, error in
-                if let message = Self.errorMessage(error, data: data) {
+            connection.connectionRequest(url: url, method: .post, headers: headers, parameters: body) { [decoder] data, error in
+                if error != nil, let data, let envelope = try? decoder.decode(Envelope.self, from: data),
+                   envelope.verificacionPendiente == true {
+                    continuation.resume(throwing: APIError.correoSinVerificar(envelope.error ?? "Confirma tu correo."))
+                } else if let message = Self.errorMessage(error, data: data) {
                     continuation.resume(throwing: APIError.servidor(message))
                 } else if let data {
                     continuation.resume(returning: data)

@@ -18,6 +18,19 @@ CREATE TABLE IF NOT EXISTS usuarios (
     actualizado     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS usuarios_email_uq ON usuarios (lower(email));
+-- Correo confirmado con código. Las cuentas que ya existían quedan como confirmadas;
+-- las nuevas de correo y contraseña empiezan sin confirmar (las de Google/Facebook ya vienen verificadas).
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS email_verificado BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE usuarios ALTER COLUMN email_verificado SET DEFAULT FALSE;
+
+-- Código vigente de verificación de correo (uno por usuario). Se guarda sólo su sha256.
+CREATE TABLE IF NOT EXISTS verificaciones_correo (
+    usuario_id  INTEGER PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+    codigo_hash TEXT NOT NULL,
+    expira      TIMESTAMPTZ NOT NULL,
+    intentos    INTEGER NOT NULL DEFAULT 0,
+    enviado     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 CREATE INDEX IF NOT EXISTS usuarios_id_social_idx ON usuarios (id_social);
 
 -- Una fila por inicio de sesión (el usuario puede estar en varios teléfonos).

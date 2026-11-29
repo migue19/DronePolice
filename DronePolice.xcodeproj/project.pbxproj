@@ -18,6 +18,7 @@
 		2686839F6877FC8E9D8BDD1B /* MapaAlertaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0537AFF6F5AC9F806B2BF8F7 /* MapaAlertaView.swift */; };
 		2A2B0D30B2A3E60A4C042F76 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C6A03AFC993521A72D0AC54 /* Theme.swift */; };
 		319BCB38696472FE54771CF1 /* RedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2267E53AF5F6E2CFE83EA4ED /* RedView.swift */; };
+		39E8067ACA0B90D0DF712350 /* VerificarCorreoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24BD7BBCD6D9406364304A59 /* VerificarCorreoView.swift */; };
 		420809665A20CBF31C6D1F07 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 95A12E263001808DD0281750 /* FirebaseAuth */; };
 		4439FE2922961F61A1136F2B /* AuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A26D02627F4389508BF9A0 /* AuthService.swift */; };
 		45041FF25321910BED7F30A6 /* GoogleMaps in Frameworks */ = {isa = PBXBuildFile; productRef = 16A7BBB0AAB4FE9F7EB1861B /* GoogleMaps */; };
@@ -66,6 +67,7 @@
 		1DA3BA6624E7291C006E6A61 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		2267E53AF5F6E2CFE83EA4ED /* RedView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RedView.swift; sourceTree = "<group>"; };
 		22B5B37ECF943BD5B815201E /* DireccionFormView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DireccionFormView.swift; sourceTree = "<group>"; };
+		24BD7BBCD6D9406364304A59 /* VerificarCorreoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VerificarCorreoView.swift; sourceTree = "<group>"; };
 		25A26D02627F4389508BF9A0 /* AuthService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
 		2DCD13F08A4A70EDAF67F748 /* PerfilService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PerfilService.swift; sourceTree = "<group>"; };
 		3A83919197CA5AA8846DC7E5 /* MiCodigoView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MiCodigoView.swift; sourceTree = "<group>"; };
@@ -137,6 +139,7 @@
 			children = (
 				C29BB4B514EBF981686F4E14 /* LoginView.swift */,
 				77D242D1174B2DD9F62DACD3 /* RegistroView.swift */,
+				24BD7BBCD6D9406364304A59 /* VerificarCorreoView.swift */,
 			);
 			path = Acceso;
 			sourceTree = "<group>";
@@ -664,6 +667,7 @@
 				20F84EBD302CBA3F71B81518 /* AlertaRecibida.swift in Sources */,
 				0655E0A35B3B8845041BE58D /* Respuestas.swift in Sources */,
 				2686839F6877FC8E9D8BDD1B /* MapaAlertaView.swift in Sources */,
+				39E8067ACA0B90D0DF712350 /* VerificarCorreoView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -804,7 +808,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = DronePolice/DronePolice.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = w;
 				DEVELOPMENT_TEAM = MC2W678MVZ;
 				INFOPLIST_FILE = DronePolice/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -830,7 +834,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = DronePolice/DronePolice.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = w;
 				DEVELOPMENT_TEAM = MC2W678MVZ;
 				INFOPLIST_FILE = DronePolice/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;

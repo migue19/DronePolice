@@ -64,6 +64,12 @@ struct Path {
         return Path.base + "/agregarMiembro"
     }
     /// Url para migración N2 - N3.
+    static var VERIFICARCORREO: String {
+        return Path.base + "/verificarCorreo"
+    }
+    static var REENVIARCODIGO: String {
+        return Path.base + "/reenviarCodigo"
+    }
     static var ELIMINARMIEMBRO: String {
         return Path.base + "/eliminarMiembro"
     }
