@@ -19,7 +19,7 @@ final class PanicoViewModel {
             let respuesta = try await AlertService.shared.panico()
             let texto: String
             switch respuesta.notificados ?? 0 {
-            case 0: texto = "Alerta enviada. Todavía no tienes a nadie en tu red: agrega familiares y vecinos en Códigos."
+            case 0: texto = "Alerta enviada. Todavía no tienes a nadie en tu red: agrega familiares y vecinos en Mi red."
             case 1: texto = "Alerta enviada a 1 persona de tu red."
             case let n: texto = "Alerta enviada a \(n) personas de tu red."
             }

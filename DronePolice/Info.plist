@@ -60,7 +60,7 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Necesitamos acceder a la camara para enviar foto del sospechoso o tomar una selfie para tu perfil</string>
+	<string>Usamos la cámara para tomar la foto de un sospechoso y para escanear el código QR de tus familiares y vecinos.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
 	<string>Necesitamos obtener su ubicacion actual para posicionarte en el mapa y puedas enviarla en caso de una alerta ciudadana</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

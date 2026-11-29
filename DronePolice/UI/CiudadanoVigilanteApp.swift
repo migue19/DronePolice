@@ -48,10 +48,10 @@ struct RootView: View {
     }
 }
 
-/// Pestañas principales. Alerta ya es SwiftUI; Códigos, Usuarios y Configuración siguen en UIKit
-/// (storyboard Main) y se irán reemplazando en las siguientes fases.
+/// Pestañas principales. Alerta y Mi red ya son SwiftUI; Configuración sigue en UIKit
+/// (storyboard Main) hasta la fase 4.
 struct MainTabView: View {
-    enum Tab { case alerta, codigos, usuarios, configuracion }
+    enum Tab { case alerta, red, configuracion }
     @State private var tab: Tab = .alerta
 
     var body: some View {
@@ -59,12 +59,9 @@ struct MainTabView: View {
             AlertaView()
                 .tabItem { Label("Alerta", systemImage: "exclamationmark.shield.fill") }
                 .tag(Tab.alerta)
-            LegacyScreen(id: "TabCodigos")
-                .tabItem { Label("Códigos", systemImage: "qrcode") }
-                .tag(Tab.codigos)
-            LegacyScreen(id: "TabUsuarios")
-                .tabItem { Label("Usuarios", systemImage: "person.2.fill") }
-                .tag(Tab.usuarios)
+            RedView()
+                .tabItem { Label("Mi red", systemImage: "person.2.fill") }
+                .tag(Tab.red)
             LegacyScreen(id: "TabConfiguracion")
                 .tabItem { Label("Configuración", systemImage: "gearshape.fill") }
                 .tag(Tab.configuracion)
