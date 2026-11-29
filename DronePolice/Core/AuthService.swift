@@ -7,6 +7,7 @@
 //
 
 import UIKit
+import CryptoKit
 import FirebaseAuth
 import FirebaseMessaging
 import GoogleSignIn
@@ -40,6 +41,8 @@ enum AuthError: LocalizedError {
 final class AuthService {
     static let shared = AuthService()
     private let api = APIClient.shared
+    /// Se conserva mientras dura el inicio de sesión con Facebook.
+    private let facebook = LoginManager()
     private var session: SessionStore { .shared }
 
     // MARK: Correo y contraseña
@@ -108,45 +111,43 @@ final class AuthService {
 
     // MARK: Facebook
 
+    /// Se pide Limited Login de forma explícita: es lo que el SDK usa de todos modos sin permiso de
+    /// rastreo (ATT), y así Facebook no muestra al usuario el aviso de "token de acceso no válido".
+    /// Los datos salen de `Profile.current`; el token de identidad (JWT) con su nonce sirve para Firebase.
     func loginFacebook() async throws {
         guard AppDelegate.isFacebookConfigured else { throw AuthError.facebookNoDisponible }
         guard let presenter = DeviceInfo.topViewController else { return }
-        let result: LoginManagerLoginResult = try await withCheckedThrowingContinuation { continuation in
-            LoginManager().logIn(permissions: ["email", "public_profile"], from: presenter) { result, error in
-                if let error { continuation.resume(throwing: error) }
-                else if let result, !result.isCancelled { continuation.resume(returning: result) }
-                else { continuation.resume(throwing: AuthError.cancelado) }
-            }
-        }
-        // Sin permiso de rastreo (ATT) el SDK usa Limited Login: no hay access token para /me,
-        // pero sí `Profile.current` con id, nombre y correo.
-        let id: String, nombre: String, apellido: String, email: String
-        if let token = result.token?.tokenString, !(result.token?.isExpired ?? true) {
-            let perfil: [String: Any] = try await withCheckedThrowingContinuation { continuation in
-                GraphRequest(graphPath: "/me", parameters: ["fields": "id,email,first_name,last_name"]).start { _, data, error in
-                    if let error { continuation.resume(throwing: error) }
-                    else { continuation.resume(returning: data as? [String: Any] ?? [:]) }
+        let nonce = Self.nonceAleatorio()
+        guard let config = LoginConfiguration(permissions: ["email", "public_profile"], tracking: .limited,
+                                              nonce: Self.sha256(nonce)) else { throw APIError.respuestaInvalida }
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            facebook.logIn(viewController: presenter, configuration: config) { result in
+                switch result {
+                case .success: continuation.resume()
+                case .cancelled: continuation.resume(throwing: AuthError.cancelado)
+                case .failed(let error): continuation.resume(throwing: error)
                 }
             }
-            await firebase { try await Auth.auth().signIn(with: FacebookAuthProvider.credential(withAccessToken: token)) }
-            id = perfil["id"] as? String ?? ""
-            nombre = perfil["first_name"] as? String ?? ""
-            apellido = perfil["last_name"] as? String ?? ""
-            email = perfil["email"] as? String ?? ""
-        } else if let perfil = Profile.current {
-            id = perfil.userID
-            nombre = perfil.firstName ?? perfil.name ?? ""
-            apellido = perfil.lastName ?? ""
-            email = perfil.email ?? ""
-        } else {
-            throw APIError.respuestaInvalida
         }
-        let apellidos = Self.apellidos(apellido)
-        // Antes se mandaban invertidos (idSocial = "facebook", social = id).
-        try await social(email: email, nombre: nombre, apePaterno: apellidos.paterno, apeMaterno: apellidos.materno,
-                         idSocial: id, red: "facebook",
-                         foto: Profile.current?.imageURL(forMode: .normal, size: CGSize(width: 400, height: 400))
-                            ?? URL(string: "https://graph.facebook.com/\(id)/picture?type=large"))
+        guard let perfil = Profile.current, !perfil.userID.isEmpty else { throw APIError.respuestaInvalida }
+        if let idToken = AuthenticationToken.current?.tokenString {
+            let credencial = OAuthProvider.credential(providerID: .facebook, idToken: idToken, rawNonce: nonce)
+            await firebase { try await Auth.auth().signIn(with: credencial) }
+        }
+        let apellidos = Self.apellidos(perfil.lastName ?? "")
+        try await social(email: perfil.email ?? "", nombre: perfil.firstName ?? perfil.name ?? "",
+                         apePaterno: apellidos.paterno, apeMaterno: apellidos.materno,
+                         idSocial: perfil.userID, red: "facebook",
+                         foto: perfil.imageURL(forMode: .normal, size: CGSize(width: 400, height: 400)))
+    }
+
+    private static func nonceAleatorio(_ largo: Int = 32) -> String {
+        let letras = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
+        return String((0..<largo).map { _ in letras.randomElement()! })
+    }
+
+    private static func sha256(_ texto: String) -> String {
+        SHA256.hash(data: Data(texto.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
     // MARK: Común
