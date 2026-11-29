@@ -33,6 +33,7 @@ struct CiudadanoVigilanteApp: App {
 /// Con sesión muestra la app; sin sesión, el inicio de sesión.
 struct RootView: View {
     @Environment(SessionStore.self) private var session
+    @State private var alertas = AlertaRouter.shared
 
     var body: some View {
         Group {
@@ -45,6 +46,11 @@ struct RootView: View {
             }
         }
         .animation(.easeInOut(duration: 0.25), value: session.isLoggedIn)
+        // Alerta abierta desde una notificación (sólo con sesión).
+        .fullScreenCover(item: Binding(get: { session.isLoggedIn ? alertas.abierta : nil },
+                                       set: { alertas.abierta = $0 })) { alerta in
+            MapaAlertaView(alerta: alerta)
+        }
     }
 }
 

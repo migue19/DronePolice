@@ -1,5 +1,5 @@
 {
-  "originHash" : "e63ce95a3dc1d2a1cc8eb44411e711205c354ee72089e1c1efeac448708e2269",
+  "originHash" : "775ab272bfbaf5ce6dc68881daf877f5c0b151d4154d4d10ac0444c465f6940d",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -146,30 +146,12 @@
       }
     },
     {
-      "identity" : "ios-places-sdk",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/googlemaps/ios-places-sdk",
-      "state" : {
-        "revision" : "6b262913ab32cb6d319074c54c2a060c9ba300ef",
-        "version" : "11.4.1"
-      }
-    },
-    {
       "identity" : "leveldb",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/firebase/leveldb.git",
       "state" : {
         "revision" : "a0bc79961d7be727d258d33d5a6b2f1023270ba1",
         "version" : "1.22.5"
-      }
-    },
-    {
-      "identity" : "lottie-spm",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/airbnb/lottie-spm",
-      "state" : {
-        "revision" : "0aff16288f8dc1e3dab35cbf5cf45979673fd3df",
-        "version" : "4.6.1"
       }
     },
     {
@@ -182,30 +164,12 @@
       }
     },
     {
-      "identity" : "nututils",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/migue19/NutUtils",
-      "state" : {
-        "revision" : "9fac06b35eb0af212fe9607d3e084b789472b004",
-        "version" : "1.1.8"
-      }
-    },
-    {
       "identity" : "promises",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/google/promises.git",
       "state" : {
         "revision" : "f4a19a3c313dc2616c70bb49d29a799fb16be837",
         "version" : "2.4.1"
-      }
-    },
-    {
-      "identity" : "swiftmessages",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/SwiftKickMobile/SwiftMessages",
-      "state" : {
-        "revision" : "c0ff6c65bfc00e6a707957cb7069988c5cde2a30",
-        "version" : "10.0.2"
       }
     }
   ],

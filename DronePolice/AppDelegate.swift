@@ -10,7 +10,6 @@ import UIKit
 import FBSDKCoreKit
 import GoogleSignIn
 import GoogleMaps
-import GooglePlaces
 import FirebaseCore
 import FirebaseMessaging
 import UserNotifications
@@ -29,7 +28,6 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         FirebaseApp.configure()
         setupPushNotifications(application)
         GMSServices.provideAPIKey("AIzaSyA_phjhBV0r7ng3Hnlwyb377Jpn9X831M0")
-        GMSPlacesClient.provideAPIKey("AIzaSyA_phjhBV0r7ng3Hnlwyb377Jpn9X831M0")
         if let clientID = FirebaseApp.app()?.options.clientID {
             GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
         }
@@ -38,11 +36,6 @@ class AppDelegate: NSObject, UIApplicationDelegate {
             ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
         }
         return true
-    }
-
-    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
-        print(userInfo)
-        completionHandler(.noData)
     }
 
     func applicationWillTerminate(_ application: UIApplication) {
@@ -81,23 +74,21 @@ extension AppDelegate: UNUserNotificationCenterDelegate, MessagingDelegate {
     }
 
     static func registerDeviceToken(_ fcmToken: String) {
-        let settingsDAO = SettingsDAO()
-        guard !fcmToken.isEmpty,
-              let imei = settingsDAO.getDateForDescription(description: "imei"), !imei.isEmpty,
-              settingsDAO.getDateForDescription(description: "token") != nil else {
-            return // Sin sesión: LoginController lo registra al iniciar sesión.
-        }
-        let coordinate = LocationService.sharedInstance.currentLocation?.coordinate
-        RestService().RegisterDevice(latitud: coordinate?.latitude ?? 0, longitud: coordinate?.longitude ?? 0, imei: imei, token: fcmToken) { _, error in
-            if let error = error {
-                print("No se pudo registrar el token FCM: ", error)
-            }
-        }
+        Task { @MainActor in await AuthService.shared.registrarDispositivo(token: fcmToken) }
     }
 
     /// Muestra la alerta aunque la app esté abierta.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         completionHandler([.banner, .list, .sound])
+    }
+
+    /// Al tocar la notificación se abre el mapa de la alerta (también si la app estaba cerrada).
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
+        let alerta = AlertaRecibida(userInfo: response.notification.request.content.userInfo)
+        Task { @MainActor in
+            if let alerta { AlertaRouter.shared.abierta = alerta }
+            completionHandler()
+        }
     }
 }
 

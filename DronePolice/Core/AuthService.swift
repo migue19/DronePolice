@@ -148,7 +148,7 @@ final class AuthService {
         ])
         session.save(idUser: idSocial, token: response.token, estatus: response.estatus, nombre: nombre,
                      apePaterno: apePaterno, apeMaterno: apeMaterno, email: email, urlImage: foto?.absoluteString ?? "")
-        if let foto { Utils().downloadImage(url: foto) }
+        if let foto { Task.detached { await Self.guardarFoto(foto) } }
         await registrarDispositivo()
     }
 
@@ -156,9 +156,15 @@ final class AuthService {
     /// AppDelegate lo vuelve a mandar cuando Firebase entregue o renueve el token.
     private func registrarDispositivo() async {
         guard let token = try? await Messaging.messaging().token(), !token.isEmpty else { return }
+        await registrarDispositivo(token: token)
+    }
+
+    /// También lo llama AppDelegate cuando Firebase entrega o renueva el token. Sin sesión no hace nada.
+    func registrarDispositivo(token: String) async {
+        guard !token.isEmpty, session.isLoggedIn else { return }
         let loc = DeviceInfo.coordinate
         do {
-            let _: ResponseGeneric = try await api.post(Path.REGISTERDEVICE, [
+            let _: Vacio = try await api.post(Path.REGISTERDEVICE, [
                 "tokenDispositivo": token, "imei": DeviceInfo.id, "fecha": APIClient.fecha,
                 "latitud": loc.latitude, "longitud": loc.longitude,
             ])
@@ -170,6 +176,12 @@ final class AuthService {
     /// Firebase Auth es secundario: un fallo se registra pero no impide entrar.
     private func firebase(_ operation: () async throws -> some Any) async {
         do { _ = try await operation() } catch { print("Firebase Auth: ", error.localizedDescription) }
+    }
+
+    /// Foto de Google o Facebook para el perfil; se guarda en Core Data (entidad `Imagen`).
+    nonisolated static func guardarFoto(_ url: URL) async {
+        guard let (data, _) = try? await URLSession.shared.data(from: url), !data.isEmpty else { return }
+        await MainActor.run { SettingsDAO().InsertImageDB(data: data) }
     }
 
     static func partesDelNombre(_ completo: String) -> (nombre: String, paterno: String, materno: String) {
@@ -187,6 +199,8 @@ final class AuthService {
         return (p.first ?? "", p.dropFirst().joined(separator: " "))
     }
 }
+
+private struct Vacio: Decodable {}
 
 private extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }

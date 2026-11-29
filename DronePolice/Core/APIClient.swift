@@ -2,7 +2,7 @@
 //  APIClient.swift
 //  DronePolice
 //
-//  Cliente async/await para las pantallas en SwiftUI. Mismo contrato que `RestService`
+//  Cliente async/await para las pantallas en SwiftUI. Contrato del backend
 //  (POST JSON con Basic Auth; `estatus` y `error` en cada respuesta) sobre ConnectionLayer.
 //
 
@@ -59,7 +59,7 @@ final class APIClient {
         ])
         return try await withCheckedThrowingContinuation { continuation in
             connection.connectionRequest(url: url, method: .post, headers: headers, parameters: body) { data, error in
-                if let message = RestConnection.errorMessage(error, data: data) {
+                if let message = Self.errorMessage(error, data: data) {
                     continuation.resume(throwing: APIError.servidor(message))
                 } else if let data {
                     continuation.resume(returning: data)
@@ -78,6 +78,18 @@ final class APIClient {
             return (id, token)
         }
         return bootstrap
+    }
+
+    /// Traduce el error de ConnectionLayer: en 4xx/5xx usa el mensaje `error` que manda el backend, si viene.
+    static func errorMessage(_ error: Error?, data: Data?) -> String? {
+        guard let error else { return nil }
+        if let data, let body = try? JSONDecoder().decode(GenericError.self, from: data), !body.error.isEmpty {
+            return body.error
+        }
+        if (error as NSError).domain == NSURLErrorDomain {
+            return "No hay conexión. Revisa tu internet e intenta de nuevo."
+        }
+        return error.localizedDescription
     }
 
     /// Fecha que el backend espera en cada petición.
