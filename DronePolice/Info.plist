@@ -23,7 +23,7 @@
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>fb153638255216369</string>
+				<string>fb1808759749453243</string>
 			</array>
 		</dict>
 		<dict>
@@ -38,7 +38,9 @@
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>FacebookAppID</key>
-	<string>153638255216369</string>
+	<string>1808759749453243</string>
+	<key>FacebookClientToken</key>
+	<string>b3659485893d5210beebc056c193b050</string>
 	<key>FacebookDisplayName</key>
 	<string>Ciudadano Vigilante</string>
 	<key>FirebaseAppDelegateProxyEnabled</key>

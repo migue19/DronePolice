@@ -118,21 +118,35 @@ final class AuthService {
                 else { continuation.resume(throwing: AuthError.cancelado) }
             }
         }
-        let perfil: [String: Any] = try await withCheckedThrowingContinuation { continuation in
-            GraphRequest(graphPath: "/me", parameters: ["fields": "id,email,first_name,last_name"]).start { _, data, error in
-                if let error { continuation.resume(throwing: error) }
-                else { continuation.resume(returning: data as? [String: Any] ?? [:]) }
+        // Sin permiso de rastreo (ATT) el SDK usa Limited Login: no hay access token para /me,
+        // pero sí `Profile.current` con id, nombre y correo.
+        let id: String, nombre: String, apellido: String, email: String
+        if let token = result.token?.tokenString, !(result.token?.isExpired ?? true) {
+            let perfil: [String: Any] = try await withCheckedThrowingContinuation { continuation in
+                GraphRequest(graphPath: "/me", parameters: ["fields": "id,email,first_name,last_name"]).start { _, data, error in
+                    if let error { continuation.resume(throwing: error) }
+                    else { continuation.resume(returning: data as? [String: Any] ?? [:]) }
+                }
             }
-        }
-        if let token = result.token?.tokenString {
             await firebase { try await Auth.auth().signIn(with: FacebookAuthProvider.credential(withAccessToken: token)) }
+            id = perfil["id"] as? String ?? ""
+            nombre = perfil["first_name"] as? String ?? ""
+            apellido = perfil["last_name"] as? String ?? ""
+            email = perfil["email"] as? String ?? ""
+        } else if let perfil = Profile.current {
+            id = perfil.userID
+            nombre = perfil.firstName ?? perfil.name ?? ""
+            apellido = perfil.lastName ?? ""
+            email = perfil.email ?? ""
+        } else {
+            throw APIError.respuestaInvalida
         }
-        let id = perfil["id"] as? String ?? ""
-        let apellidos = Self.apellidos(perfil["last_name"] as? String ?? "")
+        let apellidos = Self.apellidos(apellido)
         // Antes se mandaban invertidos (idSocial = "facebook", social = id).
-        try await social(email: perfil["email"] as? String ?? "", nombre: perfil["first_name"] as? String ?? "",
-                         apePaterno: apellidos.paterno, apeMaterno: apellidos.materno, idSocial: id, red: "facebook",
-                         foto: URL(string: "https://graph.facebook.com/\(id)/picture?type=large"))
+        try await social(email: email, nombre: nombre, apePaterno: apellidos.paterno, apeMaterno: apellidos.materno,
+                         idSocial: id, red: "facebook",
+                         foto: Profile.current?.imageURL(forMode: .normal, size: CGSize(width: 400, height: 400))
+                            ?? URL(string: "https://graph.facebook.com/\(id)/picture?type=large"))
     }
 
     // MARK: Común
