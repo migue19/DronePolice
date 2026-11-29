@@ -9,6 +9,7 @@ import rateLimit from 'express-rate-limit';
 import { ESTADOS } from './estados.js';
 import { sendAlert, pushEnabled } from './push.js';
 import { correoVerificacion } from './mail.js';
+import { TokenInvalido } from './social.js';
 
 export const BASE = '/dronpolice-core/secured/dronpoliceService';
 
@@ -36,7 +37,10 @@ function parseBasic(req) {
   return { user: raw.slice(0, i), pass: raw.slice(i + 1) };
 }
 
-export function createApp({ pool, config, mailer = { enabled: false, send: async () => {} } }) {
+export function createApp({
+  pool, config, mailer = { enabled: false, send: async () => {} },
+  verificarSocial = async () => { throw new TokenInvalido('Inicio de sesión social no configurado'); },
+}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 'loopback');
@@ -92,7 +96,7 @@ export function createApp({ pool, config, mailer = { enabled: false, send: async
     next();
   };
 
-  const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false,
+  const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: config.loginLimit ?? 30, standardHeaders: true, legacyHeaders: false,
     handler: (_req, res) => fail(res, 'Demasiados intentos, espera unos minutos', 429) });
 
   const r = express.Router();
@@ -125,12 +129,11 @@ export function createApp({ pool, config, mailer = { enabled: false, send: async
     const email = str(b.email);
     const password = typeof b.password === 'string' ? b.password : '';
     const social = str(b.social);
-    const idSocial = str(b.idSocial) || email;
-    if (!email) return fail(res, 'El correo es obligatorio');
 
     const perfil = [str(b.nombre), str(b.apePaterno), str(b.apeMaterno), str(b.numCel)];
 
     if (password) {
+      if (!email) return fail(res, 'El correo es obligatorio');
       // Registro con correo y contraseña (la app manda la contraseña en claro aquí y en MD5 al iniciar sesión).
       if (password.length < 6) return fail(res, 'La contraseña debe tener al menos 6 caracteres');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(res, 'Revisa el correo electrónico');
@@ -154,7 +157,8 @@ export function createApp({ pool, config, mailer = { enabled: false, send: async
         const { rows } = await pool.query(
           `INSERT INTO usuarios (email, password_hash, nombre, ape_paterno, ape_materno, num_cel, id_social, social, qr, email_verificado)
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,FALSE) RETURNING id, nombre`,
-          [email, hash, ...perfil, idSocial, social, newQr()],
+          // Cuenta de correo: nunca toma el `social`/`idSocial` que mande la app.
+          [email, hash, ...perfil, email, '', newQr()],
         );
         user = { ...rows[0], email };
       }
@@ -163,30 +167,52 @@ export function createApp({ pool, config, mailer = { enabled: false, send: async
       return ok(res, { verificacionPendiente: true });
     }
 
-    // Registro / acceso con Google o Facebook: si ya existe, es un login.
-    if (!social || !str(b.idSocial)) return fail(res, 'Faltan datos de la red social');
+    // Registro / acceso con Google o Facebook. Sólo se confía en el id y el correo que vienen dentro del
+    // token firmado por el proveedor (`idToken` de Google, `authToken` de Limited Login de Facebook);
+    // lo que mande la app aparte se ignora.
+    if (social !== 'google' && social !== 'facebook') return fail(res, 'Faltan datos de la red social');
+    let ident;
+    try {
+      ident = await verificarSocial(social, social === 'google' ? b.idToken : b.authToken);
+    } catch (e) {
+      if (!(e instanceof TokenInvalido)) throw e;
+      return fail(res, 'No pudimos confirmar tu cuenta. Actualiza la app e intenta de nuevo.', 401);
+    }
+    const sub = ident.sub;
+    const correo = ident.email || `${social}-${ident.sub}@sin-correo.ciudadanovigilante`;
+    const perfilSocial = [ident.nombre || str(b.nombre), ident.apellido || str(b.apePaterno), str(b.apeMaterno), str(b.numCel)];
+
+    // 1) Misma cuenta social; 2) si el proveedor confirma el correo, la cuenta con ese correo.
     const found = await pool.query(
-      'SELECT id FROM usuarios WHERE id_social = $1 OR lower(email) = lower($2) ORDER BY (id_social = $1) DESC LIMIT 1',
-      [idSocial, email],
+      `SELECT id FROM usuarios
+       WHERE (social = $1 AND id_social = $2) OR ($3 AND lower(email) = lower($4))
+       ORDER BY (social = $1 AND id_social = $2) DESC LIMIT 1`,
+      [social, sub, ident.emailVerificado, correo],
     );
     let userId;
     if (found.rowCount) {
       userId = found.rows[0].id;
       await pool.query(
-        // Google y Facebook ya verificaron el correo.
-        'UPDATE usuarios SET id_social = $1, social = $2, email_verificado = TRUE, actualizado = now() WHERE id = $3',
-        [idSocial, social, userId],
+        `UPDATE usuarios SET id_social = $1, social = $2, email_verificado = email_verificado OR $3, actualizado = now()
+         WHERE id = $4`,
+        [sub, social, ident.emailVerificado, userId],
       );
     } else {
+      const choque = await pool.query('SELECT 1 FROM usuarios WHERE lower(email) = lower($1)', [correo]);
+      if (choque.rowCount) {
+        // El correo existe pero el proveedor no lo confirmó: no se enlaza para no regalar la cuenta.
+        return fail(res, 'Ya hay una cuenta con ese correo. Entra con tu correo y contraseña.');
+      }
       const { rows } = await pool.query(
         `INSERT INTO usuarios (email, nombre, ape_paterno, ape_materno, num_cel, id_social, social, qr, email_verificado)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,TRUE) RETURNING id`,
-        [email, ...perfil, idSocial, social, newQr()],
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+        [correo, ...perfilSocial, sub, social, newQr(), ident.emailVerificado],
       );
       userId = rows[0].id;
     }
     await registerImei(userId, b.imei);
-    ok(res, { token: await newSession(userId) });
+    // La app debe usar este `idSocial` como usuario de Basic Auth.
+    ok(res, { token: await newSession(userId), idSocial: sub });
   }));
 
   // --- Verificación de correo -------------------------------------------------

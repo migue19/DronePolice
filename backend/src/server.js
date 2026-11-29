@@ -3,8 +3,10 @@ import pg from 'pg';
 import { createApp } from './app.js';
 import { initPush } from './push.js';
 import { createMailer } from './mail.js';
+import { createSocialVerifier } from './social.js';
 
 const env = (k, d) => process.env[k] ?? d;
+const lista = (v) => String(v).split(',').map((x) => x.trim()).filter(Boolean);
 
 const pool = new pg.Pool({ connectionString: env('DATABASE_URL'), max: 10 });
 
@@ -30,7 +32,12 @@ async function main() {
   }
   initPush();
   const port = Number(env('PORT', 3000));
-  const server = createApp({ pool, config, mailer: createMailer() }).listen(port, () => console.log(`[api] Escuchando en :${port}`));
+  const verificarSocial = createSocialVerifier({
+    // Client IDs de OAuth de la app iOS. Se acepta el del proyecto anterior mientras se migra al nuevo.
+    googleClientIds: lista(env('GOOGLE_CLIENT_IDS', '619319322542-8qn9ojar105ipnh49k211sp5u24v2d9e.apps.googleusercontent.com')),
+    facebookAppIds: lista(env('FACEBOOK_APP_IDS', '1808759749453243')),
+  });
+  const server = createApp({ pool, config, mailer: createMailer(), verificarSocial }).listen(port, () => console.log(`[api] Escuchando en :${port}`));
   const stop = () => server.close(() => pool.end().then(() => process.exit(0)));
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);

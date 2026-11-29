@@ -8,11 +8,26 @@ import os from 'node:os';
 import path from 'node:path';
 import pg from 'pg';
 import { createApp, BASE } from '../src/app.js';
+import { createSocialVerifier } from '../src/social.js';
 
 const DB = process.env.TEST_DATABASE_URL;
 const skip = !DB && 'TEST_DATABASE_URL no definido';
 
 let pool, server, url;
+
+// Proveedores falsos: una llave RSA de prueba hace de Google y Facebook.
+const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256', use: 'sig' };
+const GOOGLE_AUD = 'cliente-ios.apps.googleusercontent.com';
+const FB_AUD = '1808759749453243';
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+function firmar(claims, { llave = privateKey, kid = 'k1' } = {}) {
+  const h = b64({ alg: 'RS256', kid, typ: 'JWT' });
+  const p = b64({ iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 3600, ...claims });
+  return `${h}.${p}.${crypto.sign('RSA-SHA256', Buffer.from(`${h}.${p}`), llave).toString('base64url')}`;
+}
+const tokenGoogle = (c) => firmar({ iss: 'https://accounts.google.com', aud: GOOGLE_AUD, ...c });
+const tokenFacebook = (c) => firmar({ iss: 'https://www.facebook.com', aud: FB_AUD, ...c });
 // Correo de prueba: guarda lo enviado en lugar de mandarlo.
 const enviados = [];
 const mailer = { enabled: true, send: async (m) => { enviados.push(m); } };
@@ -40,8 +55,12 @@ before(async () => {
     config: {
       publicUrl: 'http://test', imagesDir: fs.mkdtempSync(path.join(os.tmpdir(), 'dp-')),
       bootstrapUser: 'start@dronpolice.com', bootstrapToken: 'tok_1234567890',
+      loginLimit: 1000, // el límite real (30 cada 15 min) lo agotarían las pruebas
     },
     mailer,
+    verificarSocial: createSocialVerifier({
+      googleClientIds: [GOOGLE_AUD], facebookAppIds: [FB_AUD], fetchJwks: async () => ({ keys: [jwk] }),
+    }),
   });
   await new Promise((r) => { server = app.listen(0, r); });
   url = `http://127.0.0.1:${server.address().port}`;
@@ -140,17 +159,76 @@ test('un código vencido no sirve', { skip }, async () => {
   assert.equal((await call('/verificarCorreo', { email: 'leo@example.com', codigo })).body.estatus, 0);
 });
 
-test('registro social crea y luego inicia sesión', { skip }, async () => {
-  const req = { email: 'beto@example.com', nombre: 'Beto', apePaterno: 'Díaz', apeMaterno: '', idSocial: 'G-123',
-    social: 'google', imei: 'IMEI-BETO', ...loc };
+test('registro social crea y luego inicia sesión con un token válido', { skip }, async () => {
+  const idToken = tokenGoogle({ sub: 'G-123', email: 'beto@example.com', email_verified: true, given_name: 'Beto', family_name: 'Díaz' });
+  const req = { social: 'google', idToken, imei: 'IMEI-BETO', ...loc };
   const a = await call('/registro', req);
   assert.equal(a.body.estatus, 1);
+  assert.equal(a.body.idSocial, 'G-123');
   const b = await call('/registro', req);
   assert.equal(b.body.estatus, 1);
   assert.notEqual(a.body.token, b.body.token);
-  const { rows } = await pool.query("SELECT email_verificado FROM usuarios WHERE email = 'beto@example.com'");
-  assert.equal(rows[0].email_verificado, true, 'Google/Facebook ya verificaron el correo');
+  const { rows } = await pool.query("SELECT email_verificado, nombre, id_social FROM usuarios WHERE email = 'beto@example.com'");
+  assert.equal(rows.length, 1, 'el segundo login no crea otra cuenta');
+  assert.equal(rows[0].email_verificado, true, 'Google confirmó el correo');
+  assert.equal(rows[0].nombre, 'Beto');
   beto = { auth: basic('G-123', b.body.token) };
+});
+
+test('login social rechaza tokens falsos, ajenos o vencidos', { skip }, async () => {
+  const base = { social: 'google', ...loc };
+  // Sin token: lo que hacía la app vieja (y lo que haría un atacante con el correo de otro).
+  const sinToken = await call('/registro', { ...base, idSocial: 'G-999', email: 'ana@example.com' });
+  assert.equal(sinToken.status, 401);
+  assert.equal(sinToken.body.token, undefined);
+
+  const otraLlave = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
+  const falso = firmar({ iss: 'https://accounts.google.com', aud: GOOGLE_AUD, sub: 'X', email: 'ana@example.com', email_verified: true }, { llave: otraLlave });
+  assert.equal((await call('/registro', { ...base, idToken: falso })).status, 401, 'firma de otra llave');
+
+  const ajeno = firmar({ iss: 'https://accounts.google.com', aud: 'otra-app', sub: 'X', email: 'ana@example.com', email_verified: true });
+  assert.equal((await call('/registro', { ...base, idToken: ajeno })).status, 401, 'token emitido para otra app');
+
+  const vencido = tokenGoogle({ sub: 'X', email: 'ana@example.com', email_verified: true, exp: Math.floor(Date.now() / 1000) - 600 });
+  assert.equal((await call('/registro', { ...base, idToken: vencido })).status, 401, 'token vencido');
+
+  const otroEmisor = firmar({ iss: 'https://evil.example', aud: GOOGLE_AUD, sub: 'X' });
+  assert.equal((await call('/registro', { ...base, idToken: otroEmisor })).status, 401, 'otro emisor');
+
+  // Token de Facebook presentado como Google: emisor incorrecto.
+  const cruzado = tokenFacebook({ sub: 'X' });
+  assert.equal((await call('/registro', { ...base, idToken: cruzado })).status, 401);
+
+  // La cuenta de Ana no ganó sesiones nuevas con ninguno de esos intentos.
+  const { rows } = await pool.query(
+    "SELECT count(*)::int AS n FROM sesiones s JOIN usuarios u ON u.id = s.usuario_id WHERE u.email = 'ana@example.com'");
+  assert.equal(rows[0].n, 2);
+});
+
+test('correo de una cuenta existente: sólo se enlaza si el proveedor lo confirmó', { skip }, async () => {
+  const sinConfirmar = tokenGoogle({ sub: 'G-ANA', email: 'ana@example.com', email_verified: false });
+  const r1 = await call('/registro', { social: 'google', idToken: sinConfirmar, ...loc });
+  assert.equal(r1.body.estatus, 0);
+  assert.equal(r1.body.token, undefined);
+
+  const confirmado = tokenGoogle({ sub: 'G-ANA', email: 'ana@example.com', email_verified: true });
+  const r2 = await call('/registro', { social: 'google', idToken: confirmado, ...loc });
+  assert.equal(r2.body.estatus, 1, 'la misma persona (correo confirmado por Google) entra a su cuenta');
+  const { rows } = await pool.query("SELECT count(*)::int AS n FROM usuarios WHERE email = 'ana@example.com'");
+  assert.equal(rows[0].n, 1);
+});
+
+test('Facebook sin correo crea una cuenta propia y el registro con correo no puede fingir red social', { skip }, async () => {
+  const fb = await call('/registro', { social: 'facebook', authToken: tokenFacebook({ sub: 'FB-1', given_name: 'Fer' }), ...loc });
+  assert.equal(fb.body.estatus, 1);
+  assert.equal(fb.body.idSocial, 'FB-1');
+  const { rows } = await pool.query("SELECT email, email_verificado FROM usuarios WHERE id_social = 'FB-1'");
+  assert.match(rows[0].email, /^facebook-FB-1@/);
+  assert.equal(rows[0].email_verificado, false);
+
+  await call('/registro', { email: 'zoe@example.com', password: 'secreta1', social: 'google', idSocial: 'G-777', ...loc });
+  const z = await pool.query("SELECT social, id_social FROM usuarios WHERE email = 'zoe@example.com'");
+  assert.deepEqual([z.rows[0].social, z.rows[0].id_social], ['', 'zoe@example.com']);
 });
 
 test('rechaza credenciales inválidas', { skip }, async () => {

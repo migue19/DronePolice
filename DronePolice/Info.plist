@@ -45,6 +45,8 @@
 	<string>Ciudadano Vigilante</string>
 	<key>FirebaseAppDelegateProxyEnabled</key>
 	<true/>
+	<key>GIDClientID</key>
+	<string>619319322542-8qn9ojar105ipnh49k211sp5u24v2d9e.apps.googleusercontent.com</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSApplicationQueriesSchemes</key>

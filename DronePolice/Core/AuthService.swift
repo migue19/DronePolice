@@ -121,10 +121,13 @@ final class AuthService {
             let credential = GoogleAuthProvider.credential(withIDToken: idToken, accessToken: user.accessToken.tokenString)
             await firebase { try await Auth.auth().signIn(with: credential) }
         }
+        // El backend sólo confía en el token firmado por Google.
+        guard let idToken = user.idToken?.tokenString else { throw APIError.respuestaInvalida }
         let apellidos = Self.apellidos(user.profile?.familyName ?? "")
         try await social(email: user.profile?.email ?? "", nombre: user.profile?.givenName ?? "",
                          apePaterno: apellidos.paterno, apeMaterno: apellidos.materno,
-                         idSocial: user.userID ?? "", red: "google", foto: user.profile?.imageURL(withDimension: 400))
+                         idSocial: user.userID ?? "", red: "google", token: ("idToken", idToken),
+                         foto: user.profile?.imageURL(withDimension: 400))
     }
 
     // MARK: Facebook
@@ -147,15 +150,14 @@ final class AuthService {
                 }
             }
         }
-        guard let perfil = Profile.current, !perfil.userID.isEmpty else { throw APIError.respuestaInvalida }
-        if let idToken = AuthenticationToken.current?.tokenString {
-            let credencial = OAuthProvider.credential(providerID: .facebook, idToken: idToken, rawNonce: nonce)
-            await firebase { try await Auth.auth().signIn(with: credencial) }
-        }
+        guard let perfil = Profile.current, !perfil.userID.isEmpty,
+              let idToken = AuthenticationToken.current?.tokenString else { throw APIError.respuestaInvalida }
+        let credencial = OAuthProvider.credential(providerID: .facebook, idToken: idToken, rawNonce: nonce)
+        await firebase { try await Auth.auth().signIn(with: credencial) }
         let apellidos = Self.apellidos(perfil.lastName ?? "")
         try await social(email: perfil.email ?? "", nombre: perfil.firstName ?? perfil.name ?? "",
                          apePaterno: apellidos.paterno, apeMaterno: apellidos.materno,
-                         idSocial: perfil.userID, red: "facebook",
+                         idSocial: perfil.userID, red: "facebook", token: ("authToken", idToken),
                          foto: perfil.imageURL(forMode: .normal, size: CGSize(width: 400, height: 400)))
     }
 
@@ -170,16 +172,18 @@ final class AuthService {
 
     // MARK: Común
 
+    /// `token` es el JWT del proveedor (`idToken` de Google o `authToken` de Facebook); el backend lo verifica
+    /// y toma de ahí el id y el correo. Los demás datos sólo sirven para llenar el perfil.
     private func social(email: String, nombre: String, apePaterno: String, apeMaterno: String,
-                        idSocial: String, red: String, foto: URL?) async throws {
+                        idSocial: String, red: String, token: (campo: String, valor: String), foto: URL?) async throws {
         guard !idSocial.isEmpty else { throw APIError.respuestaInvalida }
         let loc = DeviceInfo.coordinate
         let response: SocialLoginResponse = try await api.post(Path.REGISTRO_SOCIAL, [
             "email": email, "nombre": nombre, "apePaterno": apePaterno, "apeMaterno": apeMaterno,
-            "idSocial": idSocial, "social": red, "imei": DeviceInfo.id, "fecha": APIClient.fecha,
-            "latitud": loc.latitude, "longitud": loc.longitude,
+            "idSocial": idSocial, "social": red, token.campo: token.valor, "imei": DeviceInfo.id,
+            "fecha": APIClient.fecha, "latitud": loc.latitude, "longitud": loc.longitude,
         ])
-        session.save(idUser: idSocial, token: response.token, estatus: response.estatus, nombre: nombre,
+        session.save(idUser: response.idSocial ?? idSocial, token: response.token, estatus: response.estatus, nombre: nombre,
                      apePaterno: apePaterno, apeMaterno: apeMaterno, email: email, urlImage: foto?.absoluteString ?? "")
         if let foto { Task.detached { await Self.guardarFoto(foto) } }
         await registrarDispositivo()

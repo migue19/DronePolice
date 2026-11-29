@@ -28,7 +28,11 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         FirebaseApp.configure()
         setupPushNotifications(application)
         GMSServices.provideAPIKey("AIzaSyA_phjhBV0r7ng3Hnlwyb377Jpn9X831M0")
-        if let clientID = FirebaseApp.app()?.options.clientID {
+        // El plist del proyecto de Firebase nuevo todavía no trae CLIENT_ID; mientras tanto se usa
+        // el cliente de OAuth de Info.plist (GIDClientID), que también acepta el backend.
+        let clientID = FirebaseApp.app()?.options.clientID
+            ?? Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String
+        if let clientID, !clientID.isEmpty {
             GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
         }
         // Desde el SDK 13 Facebook truena al arrancar si falta FacebookClientToken en Info.plist.
