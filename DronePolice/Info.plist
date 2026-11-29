@@ -63,10 +63,8 @@
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Usamos la cámara para tomar la foto de un sospechoso y para escanear el código QR de tus familiares y vecinos.</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Necesitamos obtener su ubicacion actual para posicionarte en el mapa y puedas enviarla en caso de una alerta ciudadana</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Necesitamos obtener su ubicacion actual para posicionarte en el mapa y puedas enviarla en caso de una alerta ciudadana</string>
+	<string>Usamos tu ubicación para enviarla a tu red cuando mandas una alerta y para mostrarte en el mapa.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Solicitamos acceso a tu biblioteca para obtener las imagenes de perfil</string>
 	<key>UIAppFonts</key>

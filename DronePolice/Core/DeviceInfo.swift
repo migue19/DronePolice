@@ -14,9 +14,11 @@ enum DeviceInfo {
         return UIDevice.current.identifierForVendor?.uuidString ?? UUID().uuidString
     }
 
-    /// Última ubicación conocida; (0, 0) si todavía no hay.
+    /// Última ubicación conocida; (0, 0) si todavía no hay. Para las alertas se usa
+    /// `UbicacionService.shared.obtener()`, que espera una lectura reciente.
+    @MainActor
     static var coordinate: CLLocationCoordinate2D {
-        LocationService.sharedInstance.currentLocation?.coordinate ?? CLLocationCoordinate2D(latitude: 0, longitude: 0)
+        UbicacionService.shared.ultima?.coordinate ?? CLLocationCoordinate2D(latitude: 0, longitude: 0)
     }
 
     /// La vista que está al frente, para presentar el inicio de sesión de Google o Facebook.

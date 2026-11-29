@@ -15,6 +15,7 @@ final class SospechosoViewModel {
     var lugar: CLLocationCoordinate2D?
     var enviando = false
     var banner: Banner?
+    var pedirAjustes = false
 
     func enviar() async {
         guard !enviando else { return }
@@ -26,6 +27,8 @@ final class SospechosoViewModel {
             comentario = ""
             lugar = nil
             banner = Banner(kind: .exito, text: "Reporte enviado a tu red.")
+        } catch UbicacionError.sinPermiso {
+            pedirAjustes = true
         } catch {
             banner = Banner(kind: .error, text: error.localizedDescription)
         }
@@ -84,6 +87,7 @@ struct SospechosoView: View {
         .background(Color.niebla)
         .banner($model.banner)
         .loading(model.enviando)
+        .avisoUbicacion($model.pedirAjustes)
         .fullScreenCover(isPresented: $mostrarCamara) {
             CameraPicker(image: $model.foto).ignoresSafeArea()
         }

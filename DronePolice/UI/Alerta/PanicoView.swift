@@ -10,6 +10,7 @@ import SwiftUI
 final class PanicoViewModel {
     var enviando = false
     var banner: Banner?
+    var pedirAjustes = false
 
     func enviar() async {
         guard !enviando else { return }
@@ -25,6 +26,9 @@ final class PanicoViewModel {
             }
             banner = Banner(kind: .exito, text: texto)
             UINotificationFeedbackGenerator().notificationOccurred(.success)
+        } catch UbicacionError.sinPermiso {
+            pedirAjustes = true
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
         } catch {
             banner = Banner(kind: .error, text: error.localizedDescription)
             UINotificationFeedbackGenerator().notificationOccurred(.error)
@@ -51,15 +55,26 @@ struct PanicoView: View {
 
                 boton
 
-                Label("Se enviará tu ubicación actual", systemImage: "location.fill")
-                    .font(.brand(14))
-                    .foregroundStyle(.white.opacity(0.7))
+                if UbicacionService.shared.permisoNegado {
+                    Button { model.pedirAjustes = true } label: {
+                        Label("Tu ubicación está desactivada · Activar", systemImage: "location.slash.fill")
+                            .font(.brand(14, .semibold))
+                            .padding(.horizontal, 14).padding(.vertical, 8)
+                            .background(Color.alerta.opacity(0.9), in: Capsule())
+                    }
+                    .foregroundStyle(.white)
+                } else {
+                    Label("Se enviará tu ubicación actual", systemImage: "location.fill")
+                        .font(.brand(14))
+                        .foregroundStyle(.white.opacity(0.7))
+                }
                 Spacer()
                 Spacer()
             }
         }
         .banner($model.banner)
         .loading(model.enviando)
+        .avisoUbicacion($model.pedirAjustes)
     }
 
     private var boton: some View {

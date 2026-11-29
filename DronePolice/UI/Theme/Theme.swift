@@ -185,6 +185,18 @@ extension View {
         .animation(.spring(duration: 0.35), value: banner.wrappedValue)
     }
 
+    /// Aviso cuando falta el permiso de ubicación, con botón para abrir Ajustes de la app.
+    func avisoUbicacion(_ mostrar: Binding<Bool>) -> some View {
+        alert("Activa tu ubicación", isPresented: mostrar) {
+            Button("Abrir Ajustes") {
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            }
+            Button("Ahora no", role: .cancel) {}
+        } message: {
+            Text("Ciudadano Vigilante necesita tu ubicación para avisarle a tu red dónde estás. En Ajustes, elige Ubicación › Al usar la app.")
+        }
+    }
+
     /// Capa de "cargando" que bloquea la pantalla.
     func loading(_ isLoading: Bool) -> some View {
         overlay {

@@ -15,13 +15,11 @@ struct AlertaResponse: Decodable {
 }
 
 enum AlertError: LocalizedError {
-    case sinUbicacion
     case sinFoto
     case sinComentario
 
     var errorDescription: String? {
         switch self {
-        case .sinUbicacion: return "Todavía no tenemos tu ubicación. Revisa que la app tenga permiso de ubicación e intenta de nuevo."
         case .sinFoto: return "Toma una foto del sospechoso."
         case .sinComentario: return "Describe brevemente lo que viste."
         }
@@ -33,16 +31,10 @@ final class AlertService {
     static let shared = AlertService()
     private let api = APIClient.shared
 
-    /// Ubicación actual o error si todavía no hay.
-    func ubicacionActual() throws -> CLLocationCoordinate2D {
-        let loc = DeviceInfo.coordinate
-        guard loc.latitude != 0, loc.longitude != 0 else { throw AlertError.sinUbicacion }
-        return loc
-    }
 
     @discardableResult
     func panico() async throws -> AlertaResponse {
-        let loc = try ubicacionActual()
+        let loc = try await UbicacionService.shared.obtener()
         return try await api.post(Path.BOTONPANICO, [
             "imei": DeviceInfo.id, "fecha": APIClient.fecha, "latitud": loc.latitude, "longitud": loc.longitude,
         ])
@@ -54,7 +46,7 @@ final class AlertService {
         let comentario = rawComentario.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let foto else { throw AlertError.sinFoto }
         guard !comentario.isEmpty else { throw AlertError.sinComentario }
-        let loc = try ubicacionActual()
+        let loc = try await UbicacionService.shared.obtener()
         let alerta = lugar ?? loc
         // JPEG reducido: el backend lo guarda como .jpg y rechaza más de 10 MB.
         guard let jpeg = Self.reducir(foto, lado: 1280).jpegData(compressionQuality: 0.7) else { throw AlertError.sinFoto }

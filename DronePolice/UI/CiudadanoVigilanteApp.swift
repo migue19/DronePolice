@@ -12,6 +12,7 @@ import FBSDKCoreKit
 @main
 struct CiudadanoVigilanteApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @Environment(\.scenePhase) private var scenePhase
     @State private var session = SessionStore.shared
 
     var body: some Scene {
@@ -19,6 +20,11 @@ struct CiudadanoVigilanteApp: App {
             RootView()
                 .environment(session)
                 .tint(.marino)
+                // Se pide la ubicación desde que se abre la app y se retoma al volver a primer plano,
+                // para que el botón de pánico ya la tenga lista.
+                .onChange(of: scenePhase, initial: true) { _, fase in
+                    if fase == .active { UbicacionService.shared.iniciar() }
+                }
                 // Regreso del inicio de sesión de Google o Facebook.
                 .onOpenURL { url in
                     if GIDSignIn.sharedInstance.handle(url) { return }

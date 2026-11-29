@@ -40,7 +40,7 @@ struct AlertaView: View {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(seccion == .panico ? .dark : .light, for: .navigationBar)
         }
-        .onAppear { LocationService.sharedInstance.startUpdatingLocation() }
+        .onAppear { UbicacionService.shared.iniciar() }
     }
 }
 

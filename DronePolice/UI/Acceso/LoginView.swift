@@ -112,7 +112,6 @@ struct LoginView: View {
         .banner($model.banner)
         .loading(model.cargando)
         .navigationDestination(item: $model.verificar) { email in VerificarCorreoView(email: email) }
-        .onAppear { LocationService.sharedInstance.startUpdatingLocation() }
     }
 }
 
