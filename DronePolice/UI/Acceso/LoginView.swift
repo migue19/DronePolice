@@ -94,13 +94,6 @@ struct LoginView: View {
                             .font(.brand(16))
                     }
                     .padding(.top, 4)
-
-                    Image("img_drone")
-                        .resizable().scaledToFit()
-                        .frame(height: 36)
-                        .opacity(0.85)
-                        .padding(.top, 16)
-                        .accessibilityLabel("Soportado por Drone Police")
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 24)

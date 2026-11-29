@@ -14,7 +14,6 @@
 		19322923656E1FD8665464AB /* EscanerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5017E043AC9154A9FEF7CD5F /* EscanerView.swift */; };
 		1B7BD3D5791124423DF7C51C /* SospechosoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC156B3F8D5AFDE72CF55FF /* SospechosoView.swift */; };
 		1DA3BA6724E7291C006E6A61 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DA3BA6624E7291C006E6A61 /* Constants.swift */; };
-		1DF4E00224EB3472006E063D /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1DF4E00124EB3472006E063D /* Colors.xcassets */; };
 		20F84EBD302CBA3F71B81518 /* AlertaRecibida.swift in Sources */ = {isa = PBXBuildFile; fileRef = 552BFC20F959EC3BBB582908 /* AlertaRecibida.swift */; };
 		2686839F6877FC8E9D8BDD1B /* MapaAlertaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0537AFF6F5AC9F806B2BF8F7 /* MapaAlertaView.swift */; };
 		2A2B0D30B2A3E60A4C042F76 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C6A03AFC993521A72D0AC54 /* Theme.swift */; };
@@ -65,7 +64,6 @@
 		145D4B3242117BA0DEA93874 /* CiudadanoVigilanteApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CiudadanoVigilanteApp.swift; sourceTree = "<group>"; };
 		1C6A03AFC993521A72D0AC54 /* Theme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		1DA3BA6624E7291C006E6A61 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
-		1DF4E00124EB3472006E063D /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Colors.xcassets; sourceTree = "<group>"; };
 		2267E53AF5F6E2CFE83EA4ED /* RedView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RedView.swift; sourceTree = "<group>"; };
 		22B5B37ECF943BD5B815201E /* DireccionFormView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DireccionFormView.swift; sourceTree = "<group>"; };
 		25A26D02627F4389508BF9A0 /* AuthService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
@@ -339,7 +337,6 @@
 			children = (
 				7DF94CE71F153EB1003EC207 /* DronePolice.entitlements */,
 				7DEE016E1EF58BDC00A4D419 /* Bridge DronePolice */,
-				1DF4E00124EB3472006E063D /* Colors.xcassets */,
 				7DAD18D41ED439B2009B37E5 /* Assets.xcassets */,
 				7D28BC581EE357E1006CF726 /* FireBase */,
 				1DA3BA6524E72901006E6A61 /* Constants */,
@@ -631,7 +628,6 @@
 			files = (
 				7DAD18D81ED439B2009B37E5 /* LaunchScreen.storyboard in Resources */,
 				7DAD18D51ED439B2009B37E5 /* Assets.xcassets in Resources */,
-				1DF4E00224EB3472006E063D /* Colors.xcassets in Resources */,
 				7DF94CE61F152DF7003EC207 /* GoogleService-Info.plist in Resources */,
 				DEE370049646B37634E8801A /* PublicSans.ttf in Resources */,
 				860712DF3821ADDC9512C24E /* PublicSans-OFL.txt in Resources */,
