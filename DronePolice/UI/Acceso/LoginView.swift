@@ -110,6 +110,8 @@ struct LoginView: View {
             .scrollDismissesKeyboard(.interactively)
         }
         .toolbar(.hidden, for: .navigationBar)
+        // Fondo marino: hora y batería en blanco.
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .banner($model.banner)
         .loading(model.cargando)
         .onAppear { LocationService.sharedInstance.startUpdatingLocation() }

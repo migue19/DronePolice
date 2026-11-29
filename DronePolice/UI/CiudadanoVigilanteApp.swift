@@ -48,10 +48,9 @@ struct RootView: View {
     }
 }
 
-/// Pestañas principales. Alerta y Mi red ya son SwiftUI; Configuración sigue en UIKit
-/// (storyboard Main) hasta la fase 4.
+/// Pestañas principales, todas en SwiftUI.
 struct MainTabView: View {
-    enum Tab { case alerta, red, configuracion }
+    enum Tab { case alerta, red, perfil }
     @State private var tab: Tab = .alerta
 
     var body: some View {
@@ -62,21 +61,10 @@ struct MainTabView: View {
             RedView()
                 .tabItem { Label("Mi red", systemImage: "person.2.fill") }
                 .tag(Tab.red)
-            LegacyScreen(id: "TabConfiguracion")
-                .tabItem { Label("Configuración", systemImage: "gearshape.fill") }
-                .tag(Tab.configuracion)
+            PerfilView()
+                .tabItem { Label("Perfil", systemImage: "person.crop.circle.fill") }
+                .tag(Tab.perfil)
         }
         .tint(.marino)
     }
-}
-
-/// Pantalla UIKit del storyboard Main, por su Storyboard ID.
-struct LegacyScreen: UIViewControllerRepresentable {
-    let id: String
-
-    func makeUIViewController(context: Context) -> UIViewController {
-        UIStoryboard(name: "Main", bundle: nil).instantiateViewController(withIdentifier: id)
-    }
-
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
 }

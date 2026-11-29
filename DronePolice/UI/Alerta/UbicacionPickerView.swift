@@ -11,6 +11,8 @@ import CoreLocation
 
 struct UbicacionPickerView: View {
     let inicial: CLLocationCoordinate2D?
+    var titulo = "¿Dónde lo viste?"
+    var ayuda = "Mueve el mapa hasta que el pin quede donde viste al sospechoso."
     let onConfirmar: (CLLocationCoordinate2D) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -32,7 +34,7 @@ struct UbicacionPickerView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 10) {
-                    Text("Mueve el mapa hasta que el pin quede donde viste al sospechoso.")
+                    Text(ayuda)
                         .font(.brand(14)).foregroundStyle(Color.tinta2).multilineTextAlignment(.center)
                     Button("Usar este lugar") {
                         if let centro { onConfirmar(centro) }
@@ -44,7 +46,7 @@ struct UbicacionPickerView: View {
                 .padding(16)
                 .background(.regularMaterial)
             }
-            .navigationTitle("¿Dónde lo viste?")
+            .navigationTitle(titulo)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { dismiss() } }
