@@ -41,7 +41,6 @@
 		7DAD18D51ED439B2009B37E5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7DAD18D41ED439B2009B37E5 /* Assets.xcassets */; };
 		7DAD18D81ED439B2009B37E5 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 7DAD18D61ED439B2009B37E5 /* LaunchScreen.storyboard */; };
 		7F58FF5B2D0AD68459220CC4 /* PerfilService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DCD13F08A4A70EDAF67F748 /* PerfilService.swift */; };
-		853650A53F2BF2BBA30AB85B /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = A88B4FE9D5175B35A9228124 /* FirebaseAnalytics */; };
 		860712DF3821ADDC9512C24E /* PublicSans-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 5B8483AA89346E0DFEFF7ED5 /* PublicSans-OFL.txt */; };
 		8640785AD962A606F12E001B /* RegistroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77D242D1174B2DD9F62DACD3 /* RegistroView.swift */; };
 		8CB8B9044387249646678513 /* ConnectionLayer in Frameworks */ = {isa = PBXBuildFile; productRef = 5ED8F57FDF554CF3EE162CEA /* ConnectionLayer */; };
@@ -76,7 +75,7 @@
 		452B2BFC760CA4A444860FC6 /* UbicacionPickerView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UbicacionPickerView.swift; sourceTree = "<group>"; };
 		47A55E8F58A3E7C03BE5847B /* CameraPicker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
 		4A0E118B496917C7A5A7E103 /* DeviceInfo.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DeviceInfo.swift; sourceTree = "<group>"; };
-		4F18ECDCFAFA1530D69F5DFB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		4F18ECDCFAFA1530D69F5DFB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		4FD6762E36041BF2FF8D565D /* AlertService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlertService.swift; sourceTree = "<group>"; };
 		5017E043AC9154A9FEF7CD5F /* EscanerView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EscanerView.swift; sourceTree = "<group>"; };
 		552BFC20F959EC3BBB582908 /* AlertaRecibida.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlertaRecibida.swift; sourceTree = "<group>"; };
@@ -112,7 +111,6 @@
 			files = (
 				7D298BF11EF2B8A3000D5EDC /* AdSupport.framework in Frameworks */,
 				5B90A0235D25299B7D2B83B8 /* FirebaseCore in Frameworks */,
-				853650A53F2BF2BBA30AB85B /* FirebaseAnalytics in Frameworks */,
 				420809665A20CBF31C6D1F07 /* FirebaseAuth in Frameworks */,
 				124755ACE0A8B53D419E7E05 /* FirebaseMessaging in Frameworks */,
 				5137C5079B8F4CD1C9AF1E42 /* GoogleSignIn in Frameworks */,
@@ -554,7 +552,6 @@
 			name = DronePolice;
 			packageProductDependencies = (
 				2BA86BE4728DFA4CC62BCE75 /* FirebaseCore */,
-				A88B4FE9D5175B35A9228124 /* FirebaseAnalytics */,
 				95A12E263001808DD0281750 /* FirebaseAuth */,
 				07E33BC9A6907F4D6969F1BC /* FirebaseMessaging */,
 				D8C74065BA887F125861CEFF /* GoogleSignIn */,
@@ -813,7 +810,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = DronePolice/DronePolice.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = MC2W678MVZ;
 				INFOPLIST_FILE = DronePolice/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -839,7 +836,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = DronePolice/DronePolice.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = MC2W678MVZ;
 				INFOPLIST_FILE = DronePolice/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -958,11 +955,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 3E6DB3A1449A0B1252F4258A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAuth;
-		};
-		A88B4FE9D5175B35A9228124 /* FirebaseAnalytics */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 3E6DB3A1449A0B1252F4258A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseAnalytics;
 		};
 		D8C74065BA887F125861CEFF /* GoogleSignIn */ = {
 			isa = XCSwiftPackageProductDependency;
