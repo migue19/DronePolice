@@ -55,18 +55,18 @@ Nueva versión de Ciudadano Vigilante: diseño renovado, inicio de sesión con A
 
 ## Información para la revisión de la app
 
-- **Iniciar sesión requerido:** sí. Cuenta demo: ver punto 9 (pendiente).
+- **Iniciar sesión requerido:** sí. Cuenta demo: demo1@nut.com.mx (la contraseña está en docs/cuentas-demo.local.md, fuera de Git).
 - **Contacto:** nombre, teléfono y correo de quien atiende a Apple.
 - **Notas** (copiar en inglés, los revisores las leen así):
 
 > Ciudadano Vigilante lets people alert their own private network of relatives and neighbors.
 >
 > To test alerts you need two accounts in the same network. Both demo accounts below are already linked to each other:
-> - Account A: (pendiente)
-> - Account B: (pendiente)
+> - Account A: demo1@nut.com.mx (contraseña en docs/cuentas-demo.local.md)
+> - Account B: demo2@nut.com.mx (contraseña en docs/cuentas-demo.local.md)
 >
-> 1. Sign in with Account A on the device. Open the "Alerta" tab and tap the panic button, or choose "Sospechoso" to send a report with a comment, place and optional photo.
-> 2. Account B receives the push notification. Alerts from Account B appear in the same tab for Account A.
+> 1. Sign in with Account A on the device. Open the "Alerta" tab and press and hold the panic button, or choose "Sospechoso" to send a report with a comment, place and optional photo.
+> 2. Account B receives a push notification; tapping it opens the alert on a map with the comment and photo.
 >
 > New members are added by scanning their QR code in the "Mi red" tab.
 > Location is used only while the app is open, when sending an alert. Users can delete their account in Perfil > Borrar mi cuenta (Sign in with Apple tokens are revoked).
