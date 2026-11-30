@@ -50,6 +50,14 @@ struct PerfilView: View {
                 }
 
                 Section {
+                    Link(destination: URL(string: "https://dronepolice.nut.com.mx/privacidad")!) {
+                        Label { Text("Aviso de privacidad").font(.brand(17)).foregroundStyle(Color.marino) } icon: {
+                            Image(systemName: "hand.raised.fill").foregroundStyle(Color.acero)
+                        }
+                    }
+                }
+
+                Section {
                     Button(role: .destructive) { confirmarSalida = true } label: {
                         Text("Cerrar sesión").font(.brand(17, .medium)).frame(maxWidth: .infinity)
                     }

@@ -410,3 +410,13 @@ test('revocación de Apple: client_secret ES256 válido y llamadas a token y rev
   assert.ok(crypto.verify('SHA256', Buffer.from(`${h}.${p}`), { key: ecPub, dsaEncoding: 'ieee-p1363' }, Buffer.from(f, 'base64url')));
   assert.equal(createAppleRevoker({ teamId: 'T', keyId: '', privateKey: '', clientId: 'x' }).enabled, false);
 });
+
+test('páginas públicas: aviso de privacidad y borrar cuenta', { skip }, async () => {
+  for (const [ruta, tipo, texto] of [['/privacidad', 'text/html', 'Aviso de privacidad'],
+    ['/eliminar-cuenta', 'text/html', 'Borrar mi cuenta'], ['/estilo.css', 'text/css', '--marino']]) {
+    const res = await fetch(url + ruta);
+    assert.equal(res.status, 200, ruta);
+    assert.match(res.headers.get('content-type'), new RegExp(tipo));
+    assert.ok((await res.text()).includes(texto), ruta);
+  }
+});

@@ -1,0 +1,29 @@
+:root {
+  --marino: #1C2B4A; --acero: #4F6D96; --niebla: #E8ECF2; --tinta2: #5B6578; --fondo: #fff; --texto: #1C2B4A;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fondo: #121a2c; --texto: #E8ECF2; --tinta2: #a9b3c6; --niebla: #1C2B4A; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--fondo); color: var(--texto);
+  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+header { background: linear-gradient(180deg, #1C2B4A 60%, #4F6D96); color: #fff; padding: 40px 16px 32px; }
+header .marca { font-size: 15px; letter-spacing: .06em; text-transform: uppercase; opacity: .8; margin: 0 0 6px; }
+header h1 { margin: 0; font-size: 30px; line-height: 1.2; }
+header p { margin: 10px 0 0; opacity: .85; font-size: 15px; }
+main, header > div { max-width: 720px; margin: 0 auto; }
+main { padding: 24px 16px 64px; }
+h2 { font-size: 21px; margin: 36px 0 8px; }
+h3 { font-size: 17px; margin: 20px 0 4px; }
+ul, ol { padding-left: 22px; }
+li { margin: 4px 0; }
+a { color: var(--acero); }
+@media (prefers-color-scheme: dark) { a { color: #9db7dc; } }
+.nota { background: var(--niebla); border-radius: 12px; padding: 14px 16px; margin: 20px 0; }
+.chico { color: var(--tinta2); font-size: 15px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 12px 0; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid rgba(127,140,160,.3); }
+th { font-weight: 600; }
+.tabla { overflow-x: auto; }

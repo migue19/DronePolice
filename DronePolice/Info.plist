@@ -62,17 +62,10 @@
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsArbitraryLoads</key>
-		<true/>
-	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Usamos la cámara para tomar la foto de un sospechoso y para escanear el código QR de tus familiares y vecinos.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Usamos tu ubicación para enviarla a tu red cuando mandas una alerta y para mostrarte en el mapa.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Solicitamos acceso a tu biblioteca para obtener las imagenes de perfil</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>PublicSans.ttf</string>
