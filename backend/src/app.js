@@ -513,7 +513,7 @@ export function createApp({
 
   // Páginas públicas que piden Apple y Meta: aviso de privacidad e instrucciones para borrar la cuenta.
   const paginas = new URL('./paginas/', import.meta.url);
-  for (const [ruta, archivo] of [['/privacidad', 'privacidad.html'], ['/eliminar-cuenta', 'eliminar-cuenta.html'], ['/estilo.css', 'estilo.css']]) {
+  for (const [ruta, archivo] of [['/privacidad', 'privacidad.html'], ['/eliminar-cuenta', 'eliminar-cuenta.html'], ['/soporte', 'soporte.html'], ['/estilo.css', 'estilo.css']]) {
     app.get(ruta, (_req, res) => res.sendFile(new URL(archivo, paginas).pathname, { headers: { 'Cache-Control': 'public, max-age=3600' } }));
   }
 

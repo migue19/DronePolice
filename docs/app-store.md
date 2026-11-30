@@ -1,0 +1,85 @@
+# Ficha de App Store · Ciudadano Vigilante
+
+Textos listos para copiar en App Store Connect (idioma principal: **Español (México)**).
+
+## Información de la app
+
+| Campo | Valor |
+|---|---|
+| Nombre | Ciudadano Vigilante |
+| Subtítulo (máx. 30) | Alerta a tu familia y vecinos |
+| Bundle ID | com.inovaweb.DronePolice |
+| SKU | ciudadano-vigilante-ios |
+| Categoría principal | Utilidades |
+| Categoría secundaria | Estilo de vida |
+| Derechos de contenido | No contiene contenido de terceros |
+| Copyright | 2026 NUT SYSTEMS, S.A.S. |
+| URL de la política de privacidad | https://dronepolice.nut.com.mx/privacidad |
+| URL de soporte | https://dronepolice.nut.com.mx/soporte |
+| URL de marketing (opcional) | — |
+
+## Texto promocional (máx. 170, se puede cambiar sin nueva versión)
+
+Un toque basta para que tu familia y tus vecinos sepan que necesitas ayuda y dónde estás.
+
+## Descripción (máx. 4000)
+
+Ciudadano Vigilante conecta a tu familia y a tus vecinos para que se cuiden entre todos.
+
+BOTÓN DE PÁNICO
+Si estás en peligro, toca el botón de pánico. Las personas de tu red reciben al instante una notificación con tu nombre y tu ubicación en el mapa.
+
+REPORTA A UN SOSPECHOSO
+¿Viste algo raro en tu calle? Escribe qué pasó, marca el lugar en el mapa y agrega una foto si quieres. Tu red lo recibe en segundos.
+
+TU RED, SÓLO TU RED
+Agregas a tus familiares y vecinos escaneando su código QR. Sólo ellos reciben tus alertas: nadie más puede buscarte ni ver tus datos.
+
+TUS DIRECCIONES
+Guarda tu casa, tu trabajo o la casa de tus papás para que tu red sepa dónde encontrarte.
+
+PRIVACIDAD
+No vendemos tus datos, no hay publicidad y no te rastreamos. Puedes borrar tu cuenta y todo su contenido desde la app cuando quieras.
+
+Entra con tu correo, con Apple, con Google o con Facebook.
+
+Ciudadano Vigilante no sustituye a los servicios de emergencia. Si estás en peligro, llama al 911.
+
+## Palabras clave (máx. 100, separadas por comas, sin espacios)
+
+pánico,seguridad,vecinos,alerta,emergencia,familia,sospechoso,colonia,comunidad,auxilio,botón,red
+
+## Novedades de esta versión (5.0)
+
+Nueva versión de Ciudadano Vigilante: diseño renovado, inicio de sesión con Apple y Google, alertas más rápidas y la opción de borrar tu cuenta desde la app.
+
+## Información para la revisión de la app
+
+- **Iniciar sesión requerido:** sí. Cuenta demo: ver punto 9 (pendiente).
+- **Contacto:** nombre, teléfono y correo de quien atiende a Apple.
+- **Notas** (copiar en inglés, los revisores las leen así):
+
+> Ciudadano Vigilante lets people alert their own private network of relatives and neighbors.
+>
+> To test alerts you need two accounts in the same network. Both demo accounts below are already linked to each other:
+> - Account A: (pendiente)
+> - Account B: (pendiente)
+>
+> 1. Sign in with Account A on the device. Open the "Alerta" tab and tap the panic button, or choose "Sospechoso" to send a report with a comment, place and optional photo.
+> 2. Account B receives the push notification. Alerts from Account B appear in the same tab for Account A.
+>
+> New members are added by scanning their QR code in the "Mi red" tab.
+> Location is used only while the app is open, when sending an alert. Users can delete their account in Perfil > Borrar mi cuenta (Sign in with Apple tokens are revoked).
+> The app does not contact emergency services; it shows a reminder to call 911.
+
+## Clasificación por edad
+
+Respuestas sugeridas: sin violencia, sexo, drogas, apuestas ni compras. Marca **contenido generado por usuarios: sí**
+(comentarios y fotos dentro de la red privada) y **comunicación entre usuarios: sí, limitada a contactos**.
+Lo más probable es que quede en **13+**.
+
+## Capturas de pantalla
+
+- **iPhone 6.9"** (1320 × 2868), obligatorias, de 3 a 10.
+- **iPad 13"** (2064 × 2752), obligatorias porque la app también corre en iPad.
+- Sugerencia de orden: 1) botón de pánico, 2) alerta en el mapa, 3) reporte de sospechoso con foto, 4) mi red con QR, 5) mis direcciones.
