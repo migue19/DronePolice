@@ -4,6 +4,7 @@ import { createApp } from './app.js';
 import { initPush } from './push.js';
 import { createMailer } from './mail.js';
 import { createSocialVerifier } from './social.js';
+import { createAppleRevoker } from './apple.js';
 
 const env = (k, d) => process.env[k] ?? d;
 const lista = (v) => String(v).split(',').map((x) => x.trim()).filter(Boolean);
@@ -40,7 +41,16 @@ async function main() {
     facebookAppIds: lista(env('FACEBOOK_APP_IDS', '1808759749453243')),
     appleBundleIds: lista(env('APPLE_BUNDLE_IDS', 'com.inovaweb.DronePolice')),
   });
-  const server = createApp({ pool, config, mailer: createMailer(), verificarSocial }).listen(port, () => console.log(`[api] Escuchando en :${port}`));
+  // Llave de Sign in with Apple para revocar el acceso al borrar una cuenta (la sube Miguel con subir-apple.sh).
+  const llaveApple = env('APPLE_SIGNIN_KEY_FILE', '/run/secrets/apple-signin.p8');
+  const appleRevoker = createAppleRevoker({
+    teamId: env('APPLE_TEAM_ID', 'MC2W678MVZ'),
+    keyId: env('APPLE_SIGNIN_KEY_ID', ''),
+    privateKey: fs.existsSync(llaveApple) ? fs.readFileSync(llaveApple, 'utf8') : '',
+    clientId: 'com.inovaweb.DronePolice',
+  });
+  console.log(`[apple] Revocación de Sign in with Apple ${appleRevoker.enabled ? 'activa' : 'desactivada (falta la llave)'}`);
+  const server = createApp({ pool, config, mailer: createMailer(), verificarSocial, appleRevoker }).listen(port, () => console.log(`[api] Escuchando en :${port}`));
   const stop = () => server.close(() => pool.end().then(() => process.exit(0)));
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);

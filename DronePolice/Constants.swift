@@ -22,6 +22,10 @@ struct Path {
     static var REGISTRO_SOCIAL: String {
         return Path.base + "/registro"
     }
+    /// Borra la cuenta y todos sus datos (App Store 5.1.1(v)).
+    static var ELIMINARCUENTA: String {
+        return Path.base + "/eliminarCuenta"
+    }
     /// Url para migración N2 - N3.
     /// Url para migración N2 - N3.
     static var GENERARCODIGO: String {

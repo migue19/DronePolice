@@ -195,6 +195,25 @@ final class AuthService {
                          extra: ["nonce": nonce], foto: nil)
     }
 
+    // MARK: Borrar cuenta
+
+    /// Borra la cuenta en el servidor (y con ella su red, direcciones, alertas y fotos) y cierra la sesión.
+    /// Si la cuenta es de Apple, el servidor pide confirmar con Apple para revocar el acceso de la app.
+    func eliminarCuenta() async throws {
+        let loc = DeviceInfo.coordinate
+        var cuerpo: [String: Any] = ["imei": DeviceInfo.id, "fecha": APIClient.fecha,
+                                     "latitud": loc.latitude, "longitud": loc.longitude]
+        do {
+            let _: Vacio = try await api.post(Path.ELIMINARCUENTA, cuerpo)
+        } catch APIError.reautenticarApple {
+            cuerpo["authorizationCode"] = try await ReautenticacionApple().codigo()
+            let _: Vacio = try await api.post(Path.ELIMINARCUENTA, cuerpo)
+        }
+        // El usuario de Firebase Auth es secundario; si Firebase pide un login reciente, se ignora.
+        try? await Auth.auth().currentUser?.delete()
+        session.signOut()
+    }
+
     private static func nonceAleatorio(_ largo: Int = 32) -> String {
         let letras = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
         return String((0..<largo).map { _ in letras.randomElement()! })
@@ -303,4 +322,46 @@ private struct Vacio: Decodable {}
 
 private extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+}
+
+/// Pide a Apple un `authorizationCode` nuevo (Face ID / contraseña) para que el servidor revoque el acceso.
+@MainActor
+private final class ReautenticacionApple: NSObject, ASAuthorizationControllerDelegate,
+                                          ASAuthorizationControllerPresentationContextProviding {
+    private var continuacion: CheckedContinuation<String, Error>?
+    /// Se conserva mientras se muestra la hoja de Apple.
+    private var controller: ASAuthorizationController?
+
+    func codigo() async throws -> String {
+        try await withCheckedThrowingContinuation { continuacion in
+            self.continuacion = continuacion
+            let controller = ASAuthorizationController(authorizationRequests: [ASAuthorizationAppleIDProvider().createRequest()])
+            controller.delegate = self
+            controller.presentationContextProvider = self
+            self.controller = controller
+            controller.performRequests()
+        }
+    }
+
+    nonisolated func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        MainActor.assumeIsolated { DeviceInfo.topViewController?.view.window ?? ASPresentationAnchor() }
+    }
+
+    nonisolated func authorizationController(controller: ASAuthorizationController,
+                                             didCompleteWithAuthorization authorization: ASAuthorization) {
+        let datos = (authorization.credential as? ASAuthorizationAppleIDCredential)?.authorizationCode
+        let codigo = datos.flatMap { String(data: $0, encoding: .utf8) }
+        MainActor.assumeIsolated {
+            if let codigo { continuacion?.resume(returning: codigo) } else { continuacion?.resume(throwing: APIError.respuestaInvalida) }
+            continuacion = nil
+        }
+    }
+
+    nonisolated func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        let cancelado = (error as? ASAuthorizationError)?.code == .canceled
+        MainActor.assumeIsolated {
+            continuacion?.resume(throwing: cancelado ? AuthError.cancelado : error)
+            continuacion = nil
+        }
+    }
 }

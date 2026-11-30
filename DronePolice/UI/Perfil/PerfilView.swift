@@ -2,7 +2,7 @@
 //  PerfilView.swift
 //  DronePolice
 //
-//  Pestaña Perfil: datos del usuario, direcciones y cerrar sesión.
+//  Pestaña Perfil: datos del usuario, direcciones, cerrar sesión y borrar la cuenta.
 //  "Historial" se quitó: sólo eran dos campos de fecha sin servicio detrás.
 //
 
@@ -11,6 +11,9 @@ import SwiftUI
 struct PerfilView: View {
     @State private var perfil = PerfilLocal.leer()
     @State private var confirmarSalida = false
+    @State private var confirmarBorrado = false
+    @State private var borrando = false
+    @State private var banner: Banner?
 
     private var version: String {
         let info = Bundle.main.infoDictionary
@@ -56,6 +59,17 @@ struct PerfilView: View {
                     } message: {
                         Text("Dejarás de recibir las alertas de tu red en este teléfono hasta que vuelvas a entrar.")
                     }
+                }
+
+                Section {
+                    Button(role: .destructive) { confirmarBorrado = true } label: {
+                        Text("Borrar mi cuenta").font(.brand(17)).frame(maxWidth: .infinity)
+                    }
+                    .confirmationDialog("¿Borrar tu cuenta?", isPresented: $confirmarBorrado, titleVisibility: .visible) {
+                        Button("Borrar mi cuenta", role: .destructive) { Task { await borrarCuenta() } }
+                    } message: {
+                        Text("Se borrarán para siempre tu perfil, tus direcciones, tu red de familiares y vecinos, y las alertas que hayas enviado. No se puede deshacer.")
+                    }
                 } footer: {
                     Text("Ciudadano Vigilante \(version)").font(.brand(12)).frame(maxWidth: .infinity).padding(.top, 12)
                 }
@@ -67,6 +81,20 @@ struct PerfilView: View {
             .toolbarBackground(Color.niebla, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .onAppear { perfil = PerfilLocal.leer() }
+            .banner($banner)
+            .loading(borrando)
+        }
+    }
+
+    private func borrarCuenta() async {
+        borrando = true
+        defer { borrando = false }
+        do {
+            try await AuthService.shared.eliminarCuenta()
+        } catch let error as AuthError where error.errorDescription == nil {
+            return // canceló la confirmación de Apple
+        } catch {
+            banner = Banner(kind: .error, text: error.localizedDescription)
         }
     }
 }

@@ -40,6 +40,7 @@ function parseBasic(req) {
 export function createApp({
   pool, config, mailer = { enabled: false, send: async () => {} },
   verificarSocial = async () => { throw new TokenInvalido('Inicio de sesión social no configurado'); },
+  appleRevoker = { enabled: false },
 }) {
   const app = express();
   app.disable('x-powered-by');
@@ -472,6 +473,32 @@ export function createApp({
       comentarios: str(req.body.comentarios).slice(0, 1000), imagen,
     });
     ok(res, notificados);
+  }));
+
+  // --- Borrar cuenta (App Store 5.1.1(v)) ---------------------------------------
+  // Borra al usuario y, en cascada, sus sesiones, dispositivos, direcciones, red y alertas; luego las fotos.
+  // Si la cuenta es de Apple, primero revoca el acceso con un `authorizationCode` recién pedido por la app.
+  r.post('/eliminarCuenta', userAuth, wrap(async (req, res) => {
+    const user = req.user;
+    if (user.social === 'apple' && appleRevoker.enabled) {
+      const code = str(req.body.authorizationCode);
+      if (!code) return res.status(409).json({ estatus: 0, reautenticarApple: true, error: 'Confirma con Apple para borrar tu cuenta.' });
+      try {
+        await appleRevoker.revocar(code);
+      } catch (e) {
+        // No se bloquea el borrado: la persona aún puede quitar la app en Ajustes › Apple ID.
+        console.error('[apple] No se pudo revocar el acceso:', e.message);
+      }
+    }
+    const { rows } = await pool.query(
+      'DELETE FROM alertas WHERE usuario_id = $1 AND imagen IS NOT NULL RETURNING imagen', [user.id]);
+    await pool.query('DELETE FROM usuarios WHERE id = $1', [user.id]);
+    for (const { imagen } of rows) {
+      const name = path.basename(String(imagen));
+      if (/^[0-9a-f-]{36}\.jpg$/.test(name)) await fs.promises.rm(path.join(imagesDir, name), { force: true });
+    }
+    console.log(`[cuenta] Usuario ${user.id} borrado (${user.social || 'correo'}, ${rows.length} fotos)`);
+    ok(res);
   }));
 
   // La app descarga la foto con GET y las mismas credenciales.

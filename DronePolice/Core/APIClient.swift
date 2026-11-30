@@ -14,10 +14,13 @@ enum APIError: LocalizedError {
     case respuestaInvalida
     /// La cuenta existe pero todavía no confirma su correo (el backend responde 403 con `verificacionPendiente`).
     case correoSinVerificar(String)
+    /// Para borrar una cuenta de Apple hay que confirmar con Apple (el backend responde 409 con `reautenticarApple`).
+    case reautenticarApple
 
     var errorDescription: String? {
         switch self {
         case .servidor(let mensaje), .correoSinVerificar(let mensaje): return mensaje
+        case .reautenticarApple: return "Confirma con Apple para borrar tu cuenta."
         case .respuestaInvalida: return "El servidor respondió algo inesperado. Intenta de nuevo."
         }
     }
@@ -28,6 +31,7 @@ private struct Envelope: Decodable {
     let estatus: Int?
     let error: String?
     let verificacionPendiente: Bool?
+    let reautenticarApple: Bool?
 }
 
 final class APIClient {
@@ -62,9 +66,11 @@ final class APIClient {
         ])
         return try await withCheckedThrowingContinuation { continuation in
             connection.connectionRequest(url: url, method: .post, headers: headers, parameters: body) { [decoder] data, error in
-                if error != nil, let data, let envelope = try? decoder.decode(Envelope.self, from: data),
-                   envelope.verificacionPendiente == true {
-                    continuation.resume(throwing: APIError.correoSinVerificar(envelope.error ?? "Confirma tu correo."))
+                let envelope = error == nil ? nil : data.flatMap { try? decoder.decode(Envelope.self, from: $0) }
+                if envelope?.verificacionPendiente == true {
+                    continuation.resume(throwing: APIError.correoSinVerificar(envelope?.error ?? "Confirma tu correo."))
+                } else if envelope?.reautenticarApple == true {
+                    continuation.resume(throwing: APIError.reautenticarApple)
                 } else if let message = Self.errorMessage(error, data: data) {
                     continuation.resume(throwing: APIError.servidor(message))
                 } else if let data {

@@ -9,11 +9,13 @@ import path from 'node:path';
 import pg from 'pg';
 import { createApp, BASE } from '../src/app.js';
 import { createSocialVerifier } from '../src/social.js';
+import { createAppleRevoker } from '../src/apple.js';
 
 const DB = process.env.TEST_DATABASE_URL;
 const skip = !DB && 'TEST_DATABASE_URL no definido';
 
-let pool, server, url;
+let pool, server, url, imagesDir;
+const revocados = [];
 
 // Proveedores falsos: una llave RSA de prueba hace de Google y Facebook.
 const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -56,7 +58,7 @@ before(async () => {
   const app = createApp({
     pool,
     config: {
-      publicUrl: 'http://test', imagesDir: fs.mkdtempSync(path.join(os.tmpdir(), 'dp-')),
+      publicUrl: 'http://test', imagesDir: (imagesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dp-'))),
       bootstrapUser: 'start@dronpolice.com', bootstrapToken: 'tok_1234567890',
       loginLimit: 1000, // el límite real (30 cada 15 min) lo agotarían las pruebas
     },
@@ -65,6 +67,7 @@ before(async () => {
       googleClientIds: [GOOGLE_AUD], facebookAppIds: [FB_AUD], appleBundleIds: [APPLE_AUD],
       fetchJwks: async () => ({ keys: [jwk] }),
     }),
+    appleRevoker: { enabled: true, revocar: async (code) => { revocados.push(code); } },
   });
   await new Promise((r) => { server = app.listen(0, r); });
   url = `http://127.0.0.1:${server.address().port}`;
@@ -343,4 +346,67 @@ test('eliminar miembro quita la relación en ambos sentidos', { skip }, async ()
   const id = (await call('/miembrosVecinos', loc, ana.auth)).body.miembros[0].id;
   assert.equal((await call('/eliminarMiembro', { ...loc, id }, ana.auth)).body.estatus, 1);
   assert.deepEqual((await call('/miembrosVecinos', loc, beto.auth)).body.miembros, []);
+});
+
+test('borrar cuenta: se va todo (sesiones, red, alertas y fotos) y el correo queda libre', { skip }, async () => {
+  const idToken = tokenGoogle({ sub: 'G-BORRAR', email: 'borrar@example.com', email_verified: true, given_name: 'Bo' });
+  const r = await call('/registro', { social: 'google', idToken, imei: 'IMEI-BORRAR', ...loc });
+  const auth = basic('G-BORRAR', r.body.token);
+  const id = (await pool.query("SELECT id FROM usuarios WHERE id_social = 'G-BORRAR'")).rows[0].id;
+  await call('/agregarMiembro', { ...loc, qr: (await call('/generarCodigo', loc, ana.auth)).body.qr, tipo: 1 }, auth);
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), crypto.randomBytes(500)]).toString('base64');
+  await call('/botonSospechoso', { ...loc, comentarios: 'x', fotografia: jpeg }, auth);
+  const foto = path.basename((await pool.query('SELECT imagen FROM alertas WHERE usuario_id = $1', [id])).rows[0].imagen);
+  assert.ok(fs.existsSync(path.join(imagesDir, foto)));
+
+  assert.equal((await call('/eliminarCuenta', loc, auth)).body.estatus, 1);
+  for (const [tabla, col] of [['usuarios', 'id'], ['sesiones', 'usuario_id'], ['dispositivos', 'usuario_id'],
+    ['alertas', 'usuario_id'], ['miembros', 'usuario_id'], ['miembros', 'miembro_id']]) {
+    const n = (await pool.query(`SELECT count(*)::int AS n FROM ${tabla} WHERE ${col} = $1`, [id])).rows[0].n;
+    assert.equal(n, 0, `${tabla}.${col}`);
+  }
+  assert.equal(fs.existsSync(path.join(imagesDir, foto)), false, 'la foto se borra');
+  assert.equal((await call('/eliminarCuenta', loc, auth)).status, 401, 'la sesión ya no sirve');
+  // Puede volver a registrarse como cuenta nueva.
+  assert.equal((await call('/registro', { social: 'google', idToken, imei: 'IMEI-BORRAR', ...loc })).body.estatus, 1);
+});
+
+test('borrar cuenta de Apple pide confirmar con Apple y revoca el acceso', { skip }, async () => {
+  const nonce = 'n-borrar';
+  const idToken = tokenApple({ sub: 'APL-BORRAR', email: 'b@privaterelay.appleid.com', email_verified: true, nonce: sha256hex(nonce) });
+  const r = await call('/registro', { social: 'apple', idToken, nonce, imei: 'IMEI-APL', ...loc });
+  const auth = basic('APL-BORRAR', r.body.token);
+
+  const sinCodigo = await call('/eliminarCuenta', loc, auth);
+  assert.equal(sinCodigo.status, 409);
+  assert.equal(sinCodigo.body.reautenticarApple, true);
+  assert.equal((await pool.query("SELECT count(*)::int AS n FROM usuarios WHERE id_social = 'APL-BORRAR'")).rows[0].n, 1);
+
+  assert.equal((await call('/eliminarCuenta', { ...loc, authorizationCode: 'code-123' }, auth)).body.estatus, 1);
+  assert.deepEqual(revocados, ['code-123']);
+  assert.equal((await pool.query("SELECT count(*)::int AS n FROM usuarios WHERE id_social = 'APL-BORRAR'")).rows[0].n, 0);
+});
+
+test('revocación de Apple: client_secret ES256 válido y llamadas a token y revoke', async () => {
+  const { privateKey: ec, publicKey: ecPub } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const llamadas = [];
+  const fakeFetch = async (u, opts) => {
+    const campos = Object.fromEntries(new URLSearchParams(opts.body));
+    llamadas.push({ u, campos });
+    const cuerpo = u.endsWith('/auth/token') ? JSON.stringify({ refresh_token: 'rt-1', access_token: 'at-1' }) : '';
+    return new Response(cuerpo, { status: 200 });
+  };
+  const rev = createAppleRevoker({ teamId: 'TEAM', keyId: 'KEY1', privateKey: ec.export({ type: 'pkcs8', format: 'pem' }),
+    clientId: 'com.inovaweb.DronePolice', fetch: fakeFetch });
+  assert.equal(rev.enabled, true);
+  await rev.revocar('code-xyz');
+  assert.deepEqual(llamadas.map((l) => l.u), ['https://appleid.apple.com/auth/token', 'https://appleid.apple.com/auth/revoke']);
+  assert.equal(llamadas[0].campos.code, 'code-xyz');
+  assert.deepEqual([llamadas[1].campos.token, llamadas[1].campos.token_type_hint], ['rt-1', 'refresh_token']);
+  const [h, p, f] = llamadas[0].campos.client_secret.split('.');
+  assert.deepEqual(JSON.parse(Buffer.from(h, 'base64url')), { alg: 'ES256', kid: 'KEY1' });
+  const claims = JSON.parse(Buffer.from(p, 'base64url'));
+  assert.deepEqual([claims.iss, claims.sub, claims.aud], ['TEAM', 'com.inovaweb.DronePolice', 'https://appleid.apple.com']);
+  assert.ok(crypto.verify('SHA256', Buffer.from(`${h}.${p}`), { key: ecPub, dsaEncoding: 'ieee-p1363' }, Buffer.from(f, 'base64url')));
+  assert.equal(createAppleRevoker({ teamId: 'T', keyId: '', privateKey: '', clientId: 'x' }).enabled, false);
 });
