@@ -88,9 +88,9 @@ struct RegistroView: View {
     }
 
     @ViewBuilder
-    private func seccion(_ titulo: String, @ViewBuilder content: () -> some View) -> some View {
+    private func seccion(_ titulo: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(titulo.uppercased())
+            Text(titulo).textCase(.uppercase)
                 .font(.brand(13, .semibold))
                 .tracking(0.6)
                 .foregroundStyle(Color.tinta2)

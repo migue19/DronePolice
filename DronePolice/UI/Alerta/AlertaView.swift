@@ -9,10 +9,10 @@
 import SwiftUI
 
 struct AlertaView: View {
-    enum Seccion: String, CaseIterable, Identifiable {
-        case panico = "Pánico"
-        case sospechoso = "Sospechoso"
+    enum Seccion: CaseIterable, Identifiable {
+        case panico, sospechoso
         var id: Self { self }
+        var titulo: LocalizedStringKey { self == .panico ? "Pánico" : "Sospechoso" }
     }
 
     @State private var seccion: Seccion = .panico
@@ -21,7 +21,7 @@ struct AlertaView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 Picker("Tipo de alerta", selection: $seccion) {
-                    ForEach(Seccion.allCases) { Text($0.rawValue).tag($0) }
+                    ForEach(Seccion.allCases) { Text($0.titulo).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .environment(\.colorScheme, seccion == .panico ? .dark : .light)

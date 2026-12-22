@@ -28,7 +28,7 @@ struct AlertaRecibida: Identifiable, Equatable {
         id = s("alertaId").isEmpty ? UUID().uuidString : s("alertaId")
         tipo = s("tipo") == "2" ? .sospechoso : .panico
         nombre = s("nombre")
-        titulo = s("titulo").isEmpty ? (tipo == .sospechoso ? "Alerta de sospechoso" : "¡Botón de pánico!") : s("titulo")
+        titulo = s("titulo").isEmpty ? (tipo == .sospechoso ? String(localized: "Alerta de sospechoso") : String(localized: "¡Botón de pánico!")) : s("titulo")
         descripcion = s("descripcion")
         comentario = s("comentario")
         imagen = URL(string: s("imagen")).flatMap { $0.scheme == "https" ? $0 : nil }

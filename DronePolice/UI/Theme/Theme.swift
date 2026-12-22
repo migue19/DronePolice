@@ -83,7 +83,7 @@ struct OutlineButtonStyle: ButtonStyle {
 
 /// Campo con icono. `onDark` para el login (fondo translúcido); claro para formularios.
 struct BrandField: View {
-    let title: String
+    let title: LocalizedStringKey
     let systemImage: String
     @Binding var text: String
     var isSecure = false

@@ -8,6 +8,7 @@ import bcrypt from 'bcryptjs';
 import rateLimit from 'express-rate-limit';
 import { ESTADOS } from './estados.js';
 import { sendAlert, pushEnabled } from './push.js';
+import { idiomaDe, traducir, textoAlerta } from './idioma.js';
 import { correoVerificacion } from './mail.js';
 import { TokenInvalido } from './social.js';
 
@@ -19,7 +20,9 @@ const newToken = () => crypto.randomBytes(32).toString('hex');
 const newQr = () => 'DP-' + crypto.randomBytes(12).toString('hex');
 const str = (v) => (v == null ? '' : String(v).trim());
 const num = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Number(v));
-const fail = (res, error, status = 200) => res.status(status).json({ estatus: 0, error });
+// El mensaje se escribe en español y sale en el idioma que pidió la app.
+const fail = (res, error, status = 200) =>
+  res.status(status).json({ estatus: 0, error: traducir(error, idiomaDe(res.req.body)) });
 const ok = (res, extra = {}) => res.json({ estatus: 1, ...extra });
 
 function safeEqual(a, b) {
@@ -39,6 +42,7 @@ function parseBasic(req) {
 
 export function createApp({
   pool, config, mailer = { enabled: false, send: async () => {} },
+  enviarAlerta = sendAlert,
   verificarSocial = async () => { throw new TokenInvalido('Inicio de sesión social no configurado'); },
   appleRevoker = { enabled: false },
 }) {
@@ -114,14 +118,14 @@ export function createApp({
     }
     if (!user.email_verificado) {
       // Si el último código se mandó hace más de un minuto, se manda otro para que no se quede atorado.
-      await enviarCodigo(user, { soloSiPasoUnMinuto: true }).catch((e) => console.error('[mail]', e.message));
+      await enviarCodigo(user, { soloSiPasoUnMinuto: true, idioma: idiomaDe(req.body) }).catch((e) => console.error('[mail]', e.message));
       return res.status(403).json({
         estatus: 0, verificacionPendiente: true,
-        error: 'Confirma tu correo: escribe el código que te enviamos.',
+        error: traducir('Confirma tu correo: escribe el código que te enviamos.', idiomaDe(req.body)),
       });
     }
     const token = await newSession(user.id);
-    await registerImei(user.id, req.body.imei);
+    await registerImei(user.id, req.body.imei, idiomaDe(req.body));
     ok(res, { token, nombre: [user.nombre, user.ape_paterno, user.ape_materno].filter(Boolean).join(' ') });
   }));
 
@@ -163,7 +167,7 @@ export function createApp({
         );
         user = { ...rows[0], email };
       }
-      await enviarCodigo(user);
+      await enviarCodigo(user, { idioma: idiomaDe(b) });
       // Sin sesión: se entra hasta confirmar el correo con /verificarCorreo.
       return ok(res, { verificacionPendiente: true });
     }
@@ -211,7 +215,7 @@ export function createApp({
       );
       userId = rows[0].id;
     }
-    await registerImei(userId, b.imei);
+    await registerImei(userId, b.imei, idiomaDe(req.body));
     // Apple sólo manda el nombre la primera vez: se devuelve el perfil guardado para que la app lo muestre.
     const guardado = (await pool.query(
       'SELECT email, nombre, ape_paterno, ape_materno FROM usuarios WHERE id = $1', [userId])).rows[0];
@@ -228,7 +232,7 @@ export function createApp({
   const MAX_INTENTOS = 5;
 
   /** Genera un código nuevo, guarda su hash y lo manda por correo. */
-  async function enviarCodigo(user, { soloSiPasoUnMinuto = false } = {}) {
+  async function enviarCodigo(user, { soloSiPasoUnMinuto = false, idioma = 'es' } = {}) {
     if (soloSiPasoUnMinuto) {
       const { rows } = await pool.query(
         "SELECT 1 FROM verificaciones_correo WHERE usuario_id = $1 AND enviado > now() - interval '1 minute'", [user.id]);
@@ -242,7 +246,7 @@ export function createApp({
          intentos = 0, enviado = now()`,
       [user.id, sha256(codigo), CODIGO_MINUTOS],
     );
-    await mailer.send({ to: user.email, ...correoVerificacion({ nombre: user.nombre, codigo }) });
+    await mailer.send({ to: user.email, ...correoVerificacion({ nombre: user.nombre, codigo, idioma }) });
     return true;
   }
 
@@ -263,7 +267,7 @@ export function createApp({
     }
     await pool.query('UPDATE usuarios SET email_verificado = TRUE, actualizado = now() WHERE id = $1', [user.id]);
     await pool.query('DELETE FROM verificaciones_correo WHERE usuario_id = $1', [user.id]);
-    await registerImei(user.id, req.body.imei);
+    await registerImei(user.id, req.body.imei, idiomaDe(req.body));
     ok(res, {
       token: await newSession(user.id),
       nombre: [user.nombre, user.ape_paterno, user.ape_materno].filter(Boolean).join(' '),
@@ -275,7 +279,7 @@ export function createApp({
     const { rows } = await pool.query(
       'SELECT id, email, nombre FROM usuarios WHERE lower(email) = lower($1) AND NOT email_verificado', [str(req.body.email)]);
     // Misma respuesta exista o no la cuenta, para no revelar qué correos están registrados.
-    if (rows[0]) await enviarCodigo(rows[0], { soloSiPasoUnMinuto: true });
+    if (rows[0]) await enviarCodigo(rows[0], { soloSiPasoUnMinuto: true, idioma: idiomaDe(req.body) });
     ok(res);
   }));
 
@@ -285,23 +289,23 @@ export function createApp({
     return token;
   }
 
-  async function registerImei(userId, imei, fcmToken) {
+  async function registerImei(userId, imei, idioma, fcmToken) {
     const id = str(imei);
     if (!id) return;
     if (fcmToken === undefined) {
       await pool.query(
-        `INSERT INTO dispositivos (imei, usuario_id) VALUES ($1, $2)
-         ON CONFLICT (imei) DO UPDATE SET usuario_id = EXCLUDED.usuario_id, actualizado = now()`,
-        [id, userId],
+        `INSERT INTO dispositivos (imei, usuario_id, idioma) VALUES ($1, $2, $3)
+         ON CONFLICT (imei) DO UPDATE SET usuario_id = EXCLUDED.usuario_id, idioma = EXCLUDED.idioma, actualizado = now()`,
+        [id, userId, idioma],
       );
     } else {
       // Un token vacío no borra uno bueno: la app a veces lo manda antes de tenerlo.
       await pool.query(
-        `INSERT INTO dispositivos (imei, usuario_id, fcm_token) VALUES ($1, $2, $3)
-         ON CONFLICT (imei) DO UPDATE SET usuario_id = EXCLUDED.usuario_id,
+        `INSERT INTO dispositivos (imei, usuario_id, fcm_token, idioma) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (imei) DO UPDATE SET usuario_id = EXCLUDED.usuario_id, idioma = EXCLUDED.idioma,
            fcm_token = CASE WHEN EXCLUDED.fcm_token = '' THEN dispositivos.fcm_token ELSE EXCLUDED.fcm_token END,
            actualizado = now()`,
-        [id, userId, fcmToken],
+        [id, userId, fcmToken, idioma],
       );
     }
   }
@@ -312,7 +316,7 @@ export function createApp({
     const token = str(req.body.tokenDispositivo);
     // Un mismo token FCM sólo puede pertenecer a un dispositivo.
     if (token) await pool.query('UPDATE dispositivos SET fcm_token = \'\' WHERE fcm_token = $1 AND imei <> $2', [token, imei]);
-    await registerImei(req.user.id, imei, token);
+    await registerImei(req.user.id, imei, idiomaDe(req.body), token);
     ok(res);
   }));
 
@@ -399,7 +403,7 @@ export function createApp({
        WHERE m.usuario_id = $1 AND m.tipo = $2 ORDER BY nombre`,
       [req.user.id, tipo],
     );
-    ok(res, { miembros: rows.map((m) => ({ id: m.id, nombre: m.nombre || 'Sin nombre' })) });
+    ok(res, { miembros: rows.map((m) => ({ id: m.id, nombre: m.nombre || traducir('Sin nombre', idiomaDe(req.body)) })) });
   });
   r.post('/miembrosFamiliares', userAuth, listMembers(1));
   r.post('/miembrosVecinos', userAuth, listMembers(2));
@@ -407,32 +411,35 @@ export function createApp({
   // --- Alertas ------------------------------------------------------------------
   async function notifyNetwork(user, alerta) {
     const { rows } = await pool.query(
-      `SELECT DISTINCT d.fcm_token FROM miembros m JOIN dispositivos d ON d.usuario_id = m.miembro_id
+      `SELECT DISTINCT d.fcm_token, d.idioma FROM miembros m JOIN dispositivos d ON d.usuario_id = m.miembro_id
        WHERE m.usuario_id = $1 AND d.fcm_token <> ''`,
       [user.id],
     );
     const nombre = [user.nombre, user.ape_paterno].filter(Boolean).join(' ') || user.email;
-    const esSospechoso = alerta.tipo === 2;
-    const title = esSospechoso ? 'Alerta de sospechoso' : '¡Botón de pánico!';
-    const body = esSospechoso
-      ? `${nombre} reportó a un sospechoso${alerta.comentarios ? ': ' + alerta.comentarios : ''}`
-      : `${nombre} necesita ayuda`;
-    try {
-      return await sendAlert(rows.map((r) => r.fcm_token), {
-        title, body,
-        data: {
-          tipo: alerta.tipo, alertaId: alerta.id, nombre, titulo: title, descripcion: body,
-          comentario: alerta.comentarios, imagen: alerta.imagen,
-          latitud: alerta.latitud_alerta ?? alerta.latitud, longitud: alerta.longitud_alerta ?? alerta.longitud,
-        },
-      }, async (malos) => {
-        // Se borran para no seguir intentando; el teléfono manda uno nuevo al abrir la app.
-        await pool.query("UPDATE dispositivos SET fcm_token = '' WHERE fcm_token = ANY($1)", [malos]);
-      });
-    } catch (e) {
-      console.error('[push] Error al enviar la alerta', alerta.id, e.message);
-      return 0;
-    }
+    // Cada teléfono recibe el aviso en su idioma. Si falla un grupo, los demás se avisan igual.
+    const enviar = async (idioma) => {
+      const tokens = rows.filter((r) => r.idioma === idioma).map((r) => r.fcm_token);
+      if (!tokens.length) return 0;
+      const { title, body } = textoAlerta({ esSospechoso: alerta.tipo === 2, nombre, comentarios: alerta.comentarios }, idioma);
+      try {
+        return await enviarAlerta(tokens, {
+          title, body,
+          data: {
+            tipo: alerta.tipo, alertaId: alerta.id, nombre, titulo: title, descripcion: body,
+            comentario: alerta.comentarios, imagen: alerta.imagen,
+            latitud: alerta.latitud_alerta ?? alerta.latitud, longitud: alerta.longitud_alerta ?? alerta.longitud,
+          },
+        }, async (malos) => {
+          // Se borran para no seguir intentando; el teléfono manda uno nuevo al abrir la app.
+          await pool.query("UPDATE dispositivos SET fcm_token = '' WHERE fcm_token = ANY($1)", [malos]);
+        });
+      } catch (e) {
+        console.error('[push] Error al enviar la alerta', alerta.id, e.message);
+        return 0;
+      }
+    };
+    const [es, en] = await Promise.all([enviar('es'), enviar('en')]);
+    return es + en;
   }
 
   async function createAlert(user, fields) {
@@ -482,7 +489,7 @@ export function createApp({
     const user = req.user;
     if (user.social === 'apple' && appleRevoker.enabled) {
       const code = str(req.body.authorizationCode);
-      if (!code) return res.status(409).json({ estatus: 0, reautenticarApple: true, error: 'Confirma con Apple para borrar tu cuenta.' });
+      if (!code) return res.status(409).json({ estatus: 0, reautenticarApple: true, error: traducir('Confirma con Apple para borrar tu cuenta.', idiomaDe(req.body)) });
       try {
         await appleRevoker.revocar(code);
       } catch (e) {
@@ -513,7 +520,8 @@ export function createApp({
 
   // Páginas públicas que piden Apple y Meta: aviso de privacidad e instrucciones para borrar la cuenta.
   const paginas = new URL('./paginas/', import.meta.url);
-  for (const [ruta, archivo] of [['/privacidad', 'privacidad.html'], ['/eliminar-cuenta', 'eliminar-cuenta.html'], ['/soporte', 'soporte.html'], ['/estilo.css', 'estilo.css']]) {
+  for (const [ruta, archivo] of [['/privacidad', 'privacidad.html'], ['/eliminar-cuenta', 'eliminar-cuenta.html'], ['/soporte', 'soporte.html'],
+    ['/privacy', 'privacy.html'], ['/delete-account', 'delete-account.html'], ['/support', 'support.html'], ['/estilo.css', 'estilo.css']]) {
     app.get(ruta, (_req, res) => res.sendFile(new URL(archivo, paginas).pathname, { headers: { 'Cache-Control': 'public, max-age=3600' } }));
   }
 

@@ -1,0 +1,40 @@
+{
+  "sourceLanguage": "es",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We use the camera to take photos of suspicious activity and to scan your family’s and neighbors’ QR codes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usamos la cámara para tomar la foto de un sospechoso y para escanear el código QR de tus familiares y vecinos."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We use your location to send it to your network when you send an alert and to show you on the map."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usamos tu ubicación para enviarla a tu red cuando mandas una alerta y para mostrarte en el mapa."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

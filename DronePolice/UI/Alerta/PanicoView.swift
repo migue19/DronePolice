@@ -21,12 +21,12 @@ final class PanicoViewModel {
             let notificados = respuesta.notificados ?? 0
             var texto: String
             switch (notificados, respuesta.red ?? 0) {
-            case (0, 0): texto = "Alerta registrada, pero todavía no tienes a nadie en tu red: agrega familiares y vecinos en Mi red."
-            case (0, _): texto = "Alerta registrada, pero no pudimos avisarle a tu red por notificación. Llámales si puedes."
-            case (1, _): texto = "Alerta enviada a 1 persona de tu red."
-            case let (n, _): texto = "Alerta enviada a \(n) personas de tu red."
+            case (0, 0): texto = String(localized: "Alerta registrada, pero todavía no tienes a nadie en tu red: agrega familiares y vecinos en Mi red.")
+            case (0, _): texto = String(localized: "Alerta registrada, pero no pudimos avisarle a tu red por notificación. Llámales si puedes.")
+            case (1, _): texto = String(localized: "Alerta enviada a 1 persona de tu red.")
+            case let (n, _): texto = String(localized: "Alerta enviada a \(n) personas de tu red.")
             }
-            if !conUbicacion { texto += " Salió sin tu ubicación." }
+            if !conUbicacion { texto += " " + String(localized: "Salió sin tu ubicación.") }
             banner = Banner(kind: notificados > 0 ? .exito : .error, text: texto)
             UINotificationFeedbackGenerator().notificationOccurred(notificados > 0 ? .success : .warning)
             if sinPermiso { pedirAjustes = true }

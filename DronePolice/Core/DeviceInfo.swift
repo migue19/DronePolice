@@ -14,6 +14,9 @@ enum DeviceInfo {
         return UIDevice.current.identifierForVendor?.uuidString ?? UUID().uuidString
     }
 
+    /// Idioma en el que iOS está mostrando la app: "es" o "en".
+    static var idioma: String { Bundle.main.preferredLocalizations.first?.hasPrefix("en") == true ? "en" : "es" }
+
     /// Última ubicación conocida; (0, 0) si todavía no hay. Para las alertas se usa
     /// `UbicacionService.shared.obtener()`, que espera una lectura reciente.
     @MainActor

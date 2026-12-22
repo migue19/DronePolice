@@ -22,8 +22,8 @@ enum AlertError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .sinFoto: return "Toma una foto del sospechoso."
-        case .sinComentario: return "Describe brevemente lo que viste."
+        case .sinFoto: return String(localized: "Toma una foto del sospechoso.")
+        case .sinComentario: return String(localized: "Describe brevemente lo que viste.")
         }
     }
 }

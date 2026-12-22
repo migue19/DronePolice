@@ -48,6 +48,8 @@ CREATE TABLE IF NOT EXISTS dispositivos (
     fcm_token   TEXT NOT NULL DEFAULT '',
     actualizado TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Idioma de la app en ese teléfono ('es' o 'en'), para mandarle las notificaciones.
+ALTER TABLE dispositivos ADD COLUMN IF NOT EXISTS idioma TEXT NOT NULL DEFAULT 'es';
 CREATE INDEX IF NOT EXISTS dispositivos_usuario_idx ON dispositivos (usuario_id);
 
 CREATE TABLE IF NOT EXISTS direcciones (

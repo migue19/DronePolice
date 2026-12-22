@@ -48,7 +48,7 @@ struct MapaAlertaView: View {
                     .font(.system(size: 22, weight: .semibold)).foregroundStyle(.white)
                     .frame(width: 44, height: 44).background(color, in: Circle())
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(alerta.nombre.isEmpty ? "Alguien de tu red" : alerta.nombre)
+                    Text(alerta.nombre.isEmpty ? String(localized: "Alguien de tu red") : alerta.nombre)
                         .font(.brand(18, .bold)).foregroundStyle(Color.marino)
                     Text(alerta.tipo == .panico ? "Necesita ayuda" : "Reportó a un sospechoso")
                         .font(.brand(15)).foregroundStyle(Color.tinta2)

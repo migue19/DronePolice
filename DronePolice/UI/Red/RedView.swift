@@ -37,7 +37,7 @@ final class RedViewModel {
         defer { ocupado = false }
         do {
             try await RedService.shared.agregar(codigo: codigo, como: tipo)
-            banner = Banner(kind: .exito, text: "Listo, ya está en tus \(tipo.plural.lowercased()).")
+            banner = Banner(kind: .exito, text: String(localized: "Listo, ya está en tus \(tipo.plural.lowercased())."))
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             await cargar()
         } catch {

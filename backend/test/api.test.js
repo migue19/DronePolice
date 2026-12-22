@@ -9,6 +9,7 @@ import path from 'node:path';
 import pg from 'pg';
 import { createApp, BASE } from '../src/app.js';
 import { createSocialVerifier } from '../src/social.js';
+import { EN } from '../src/idioma.js';
 import { createAppleRevoker } from '../src/apple.js';
 
 const DB = process.env.TEST_DATABASE_URL;
@@ -16,6 +17,7 @@ const skip = !DB && 'TEST_DATABASE_URL no definido';
 
 let pool, server, url, imagesDir;
 const revocados = [];
+const avisos = []; // notificaciones que se habrían mandado por FCM
 
 // Proveedores falsos: una llave RSA de prueba hace de Google y Facebook.
 const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -63,6 +65,7 @@ before(async () => {
       loginLimit: 1000, // el límite real (30 cada 15 min) lo agotarían las pruebas
     },
     mailer,
+    enviarAlerta: async (tokens, msg) => { avisos.push({ tokens, ...msg }); return tokens.length; },
     verificarSocial: createSocialVerifier({
       googleClientIds: [GOOGLE_AUD], facebookAppIds: [FB_AUD], appleBundleIds: [APPLE_AUD],
       fetchJwks: async () => ({ keys: [jwk] }),
@@ -413,10 +416,60 @@ test('revocación de Apple: client_secret ES256 válido y llamadas a token y rev
 
 test('páginas públicas: aviso de privacidad y borrar cuenta', { skip }, async () => {
   for (const [ruta, tipo, texto] of [['/privacidad', 'text/html', 'Aviso de privacidad'],
-    ['/eliminar-cuenta', 'text/html', 'Borrar mi cuenta'], ['/soporte', 'text/html', '911'], ['/estilo.css', 'text/css', '--marino']]) {
+    ['/eliminar-cuenta', 'text/html', 'Borrar mi cuenta'], ['/soporte', 'text/html', '911'],
+    ['/privacy', 'text/html', 'Privacy Policy'], ['/delete-account', 'text/html', 'Delete My Account'], ['/support', 'text/html', '911'], ['/estilo.css', 'text/css', '--marino']]) {
     const res = await fetch(url + ruta);
     assert.equal(res.status, 200, ruta);
     assert.match(res.headers.get('content-type'), new RegExp(tipo));
     assert.ok((await res.text()).includes(texto), ruta);
   }
+});
+
+test('todos los mensajes de error tienen traducción al inglés', () => {
+  const fuente = fs.readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  const mensajes = [...fuente.matchAll(/(?:fail\(_?res, |traducir\()'([^']+)'/g)].map((m) => m[1]);
+  assert.ok(mensajes.length > 25);
+  assert.deepEqual(mensajes.filter((m) => !EN[m]), []);
+});
+
+test('idioma: errores, correo y notificaciones salen en inglés sólo para quien lo pide', { skip }, async () => {
+  const datos = { email: 'john@example.com', password: 'secret1', nombre: 'John', apePaterno: 'Smith', numCel: '5551234567', social: '' };
+  const mal = { email: datos.email, password: md5('otra') };
+  assert.equal((await call('/acceso', { ...mal, idioma: 'en' })).body.error, 'Incorrect email or password');
+  assert.equal((await call('/acceso', mal)).body.error, 'Usuario o contraseña incorrectos');
+
+  await call('/registro', { ...datos, idioma: 'en' });
+  const correo = enviados.at(-1);
+  assert.match(correo.subject, /^\d{6} is your Ciudadano Vigilante code$/);
+  assert.match(correo.text, /Hi John,/);
+  assert.doesNotMatch(correo.html, /código|Escríbelo/);
+  const john = (await call('/verificarCorreo', { email: datos.email, codigo: ultimoCodigo(datos.email), imei: 'IPHONE-EN', idioma: 'en' })).body;
+  const auth = basic(datos.email, john.token);
+  await call('/registroDispositivo', { imei: 'IPHONE-EN', tokenDispositivo: 'fcm-en', idioma: 'en' }, auth);
+
+  // Una persona que manda la alerta y dos que la reciben: una en inglés y otra con la app 5.0, que no manda idioma.
+  const nueva = async (email, imei, token) => {
+    await call('/registro', { ...datos, email, nombre: 'Luz', apePaterno: 'Paz' });
+    const r = (await call('/verificarCorreo', { email, codigo: ultimoCodigo(email), imei })).body;
+    const a = basic(email, r.token);
+    if (token) await call('/registroDispositivo', { imei, tokenDispositivo: token }, a);
+    return a;
+  };
+  const luz = await nueva('luz.idioma@example.com', 'IMEI-LUZ');
+  const eva = await nueva('eva.idioma@example.com', 'IMEI-EVA', 'fcm-es');
+  const { qr } = (await call('/generarCodigo', {}, luz)).body;
+  for (const a of [auth, eva]) assert.deepEqual((await call('/agregarMiembro', { qr, tipo: 2 }, a)).body, { estatus: 1 });
+
+  avisos.length = 0;
+  const r = await call('/botonPanico', { latitud: 19, longitud: -98 }, luz);
+  assert.equal(r.body.notificados, 2);
+  const por = Object.fromEntries(avisos.map((a) => [a.tokens.join(), a]));
+  assert.deepEqual([por['fcm-en'].title, por['fcm-en'].body, por['fcm-en'].data.titulo], ['Panic button!', 'Luz Paz needs help', 'Panic button!']);
+  assert.deepEqual([por['fcm-es'].title, por['fcm-es'].body], ['¡Botón de pánico!', 'Luz Paz necesita ayuda']);
+
+  // Si cambia el idioma del teléfono, las siguientes alertas llegan en el nuevo.
+  await call('/registroDispositivo', { imei: 'IPHONE-EN', tokenDispositivo: 'fcm-en', idioma: 'es' }, auth);
+  avisos.length = 0;
+  await call('/botonPanico', { latitud: 19, longitud: -98 }, luz);
+  assert.deepEqual(avisos.map((a) => a.tokens.length), [2]);
 });

@@ -20,8 +20,8 @@ enum APIError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .servidor(let mensaje), .correoSinVerificar(let mensaje): return mensaje
-        case .reautenticarApple: return "Confirma con Apple para borrar tu cuenta."
-        case .respuestaInvalida: return "El servidor respondió algo inesperado. Intenta de nuevo."
+        case .reautenticarApple: return String(localized: "Confirma con Apple para borrar tu cuenta.")
+        case .respuestaInvalida: return String(localized: "El servidor respondió algo inesperado. Intenta de nuevo.")
         }
     }
 }
@@ -47,7 +47,7 @@ final class APIClient {
         let data = try await send(url, body)
         if let envelope = try? decoder.decode(Envelope.self, from: data) {
             if let error = envelope.error, !error.isEmpty { throw APIError.servidor(error) }
-            if let estatus = envelope.estatus, estatus != exito { throw APIError.servidor("No se pudo completar la operación.") }
+            if let estatus = envelope.estatus, estatus != exito { throw APIError.servidor(String(localized: "No se pudo completar la operación.")) }
         }
         do {
             return try decoder.decode(T.self, from: data)
@@ -59,6 +59,9 @@ final class APIClient {
 
     private func send(_ url: String, _ body: [String: Any]) async throws -> Data {
         let (user, token) = credentials()
+        // El backend responde los errores y manda correos y notificaciones en el idioma de la app.
+        var body = body
+        body["idioma"] = DeviceInfo.idioma
         let headers = HTTPHeaders([
             HTTPHeaders.authorization(username: user, password: token),
             HTTPHeaders.contentTypeJson,
@@ -68,7 +71,7 @@ final class APIClient {
             connection.connectionRequest(url: url, method: .post, headers: headers, parameters: body) { [decoder] data, error in
                 let envelope = error == nil ? nil : data.flatMap { try? decoder.decode(Envelope.self, from: $0) }
                 if envelope?.verificacionPendiente == true {
-                    continuation.resume(throwing: APIError.correoSinVerificar(envelope?.error ?? "Confirma tu correo."))
+                    continuation.resume(throwing: APIError.correoSinVerificar(envelope?.error ?? String(localized: "Confirma tu correo.")))
                 } else if envelope?.reautenticarApple == true {
                     continuation.resume(throwing: APIError.reautenticarApple)
                 } else if let message = Self.errorMessage(error, data: data) {
@@ -99,7 +102,7 @@ final class APIClient {
             return body.error
         }
         if (error as NSError).domain == NSURLErrorDomain {
-            return "No hay conexión. Revisa tu internet e intenta de nuevo."
+            return String(localized: "No hay conexión. Revisa tu internet e intenta de nuevo.")
         }
         return error.localizedDescription
     }

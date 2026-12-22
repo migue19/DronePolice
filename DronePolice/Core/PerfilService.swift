@@ -102,7 +102,7 @@ private struct Vacio: Decodable {}
 enum PerfilError: LocalizedError {
     case faltan(String)
     var errorDescription: String? {
-        if case .faltan(let campos) = self { return "Falta: \(campos)." }
+        if case .faltan(let campos) = self { return String(localized: "Falta: \(campos).") }
         return nil
     }
 }
@@ -124,12 +124,12 @@ final class PerfilService {
 
     func guardar(_ d: DireccionUsuario) async throws {
         var faltan: [String] = []
-        if d.identificador.trimmed.isEmpty { faltan.append("nombre") }
-        if d.calle.trimmed.isEmpty { faltan.append("calle") }
-        if d.colonia.trimmed.isEmpty { faltan.append("colonia") }
-        if d.municipio.trimmed.isEmpty { faltan.append("municipio") }
-        if d.estadoId == nil { faltan.append("estado") }
-        if d.cp.trimmed.isEmpty { faltan.append("código postal") }
+        if d.identificador.trimmed.isEmpty { faltan.append(String(localized: "nombre")) }
+        if d.calle.trimmed.isEmpty { faltan.append(String(localized: "calle")) }
+        if d.colonia.trimmed.isEmpty { faltan.append(String(localized: "colonia")) }
+        if d.municipio.trimmed.isEmpty { faltan.append(String(localized: "municipio")) }
+        if d.estadoId == nil { faltan.append(String(localized: "estado")) }
+        if d.cp.trimmed.isEmpty { faltan.append(String(localized: "código postal")) }
         guard faltan.isEmpty else { throw PerfilError.faltan(faltan.joined(separator: ", ")) }
 
         var body = base
@@ -182,7 +182,7 @@ struct PerfilLocal {
         let nombre = [v("Name"), v("ApellidoPaterno"), v("ApellidoMaterno")].filter { !$0.isEmpty }.joined(separator: " ")
         let imagenes = (try? Persistence.shared.viewContext.fetch(Imagen.fetchRequest())) ?? []
         let foto = imagenes.last?.imagen.flatMap { UIImage(data: $0) }
-        return PerfilLocal(nombre: nombre.isEmpty ? "Sin nombre" : nombre, email: v("Email"), foto: foto,
+        return PerfilLocal(nombre: nombre.isEmpty ? String(localized: "Sin nombre") : nombre, email: v("Email"), foto: foto,
                            fotoURL: URL(string: v("ImageURL")))
     }
 }

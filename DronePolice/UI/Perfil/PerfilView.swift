@@ -50,7 +50,7 @@ struct PerfilView: View {
                 }
 
                 Section {
-                    Link(destination: URL(string: "https://dronepolice.nut.com.mx/privacidad")!) {
+                    Link(destination: URL(string: "https://dronepolice.nut.com.mx/" + (DeviceInfo.idioma == "en" ? "privacy" : "privacidad"))!) {
                         Label { Text("Aviso de privacidad").font(.brand(17)).foregroundStyle(Color.marino) } icon: {
                             Image(systemName: "hand.raised.fill").foregroundStyle(Color.acero)
                         }

@@ -33,7 +33,7 @@ enum AuthError: LocalizedError {
         switch self {
         case .validacion(let mensaje): return mensaje
         case .cancelado: return nil
-        case .facebookNoDisponible: return "El inicio de sesión con Facebook no está disponible por ahora."
+        case .facebookNoDisponible: return String(localized: "El inicio de sesión con Facebook no está disponible por ahora.")
         }
     }
 }
@@ -50,7 +50,7 @@ final class AuthService {
 
     func login(email rawEmail: String, password: String) async throws {
         let email = rawEmail.trimmingCharacters(in: .whitespaces)
-        guard !email.isEmpty, !password.isEmpty else { throw AuthError.validacion("Escribe tu correo y tu contraseña.") }
+        guard !email.isEmpty, !password.isEmpty else { throw AuthError.validacion(String(localized: "Escribe tu correo y tu contraseña.")) }
         let loc = DeviceInfo.coordinate
         let response: LoginResponse = try await api.post(Path.ACCESS_USER, [
             "imei": DeviceInfo.id, "fecha": APIClient.fecha, "email": email,
@@ -70,11 +70,11 @@ final class AuthService {
                              telefono: form.telefono.trimmed, email: form.email.trimmed, password: form.password,
                              confirmacion: form.confirmacion)
         guard !f.nombre.isEmpty, !f.apePaterno.isEmpty, !f.telefono.isEmpty, !f.email.isEmpty, !f.password.isEmpty else {
-            throw AuthError.validacion("Completa nombre, apellido paterno, teléfono, correo y contraseña.")
+            throw AuthError.validacion(String(localized: "Completa nombre, apellido paterno, teléfono, correo y contraseña."))
         }
-        guard f.email.contains("@"), f.email.contains(".") else { throw AuthError.validacion("Revisa el correo electrónico.") }
-        guard f.password.count >= 6 else { throw AuthError.validacion("La contraseña debe tener al menos 6 caracteres.") }
-        guard f.password == f.confirmacion else { throw AuthError.validacion("Las contraseñas no coinciden.") }
+        guard f.email.contains("@"), f.email.contains(".") else { throw AuthError.validacion(String(localized: "Revisa el correo electrónico.")) }
+        guard f.password.count >= 6 else { throw AuthError.validacion(String(localized: "La contraseña debe tener al menos 6 caracteres.")) }
+        guard f.password == f.confirmacion else { throw AuthError.validacion(String(localized: "Las contraseñas no coinciden.")) }
 
         let loc = DeviceInfo.coordinate
         let _: RegisterResponse = try await api.post(Path.REGISTRO_SOCIAL, [
@@ -92,7 +92,7 @@ final class AuthService {
     /// Confirma el código de 6 dígitos; si es correcto el backend devuelve la sesión y se entra a la app.
     func verificar(email: String, codigo rawCodigo: String) async throws {
         let codigo = rawCodigo.filter(\.isNumber)
-        guard codigo.count == 6 else { throw AuthError.validacion("El código tiene 6 dígitos.") }
+        guard codigo.count == 6 else { throw AuthError.validacion(String(localized: "El código tiene 6 dígitos.")) }
         let response: LoginResponse = try await api.post(Path.VERIFICARCORREO, [
             "email": email, "codigo": codigo, "imei": DeviceInfo.id, "fecha": APIClient.fecha,
         ])

@@ -40,7 +40,7 @@ final class VerificarCorreoViewModel {
         do {
             try await AuthService.shared.reenviarCodigo(email: email)
             espera = 60
-            banner = Banner(kind: .exito, text: "Te enviamos un código nuevo.")
+            banner = Banner(kind: .exito, text: String(localized: "Te enviamos un código nuevo."))
         } catch {
             banner = Banner(kind: .error, text: error.localizedDescription)
         }

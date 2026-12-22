@@ -83,3 +83,56 @@ Lo más probable es que quede en **13+**.
 - **iPhone 6.9"** (1320 × 2868), obligatorias, de 3 a 10.
 - **iPad 13"** (2064 × 2752), obligatorias porque la app también corre en iPad.
 - Sugerencia de orden: 1) botón de pánico, 2) alerta en el mapa, 3) reporte de sospechoso con foto, 4) mi red con QR, 5) mis direcciones.
+
+---
+
+# Ficha en inglés (English, U.S.) · versión 5.1
+
+| Campo | Valor |
+|---|---|
+| Nombre | Ciudadano Vigilante |
+| Subtítulo (máx. 30) | Alert your family & neighbors |
+| URL de la política de privacidad | https://dronepolice.nut.com.mx/privacy |
+| URL de opciones de privacidad | https://dronepolice.nut.com.mx/delete-account |
+| URL de soporte | https://dronepolice.nut.com.mx/support |
+
+## Promotional text (máx. 170)
+
+One button is all it takes to let your family and neighbors know you need help and where you are.
+
+## Description
+
+Ciudadano Vigilante (“Watchful Citizen”) connects your family and neighbors so you can look out for each other.
+
+PANIC BUTTON
+If you’re in danger, press and hold the panic button. The people in your network instantly get a notification with your name and your location on the map.
+
+REPORT SUSPICIOUS ACTIVITY
+See something unusual on your street? Take a photo, write what happened, and mark the place on the map. Your network gets it in seconds.
+
+YOUR NETWORK, ONLY YOUR NETWORK
+Add family and neighbors by scanning their QR code. Only they get your alerts: no one else can search for you or see your data.
+
+YOUR ADDRESSES
+Save your home, your work, or your parents’ house so your network knows where to find you.
+
+PRIVACY
+We don’t sell your data, show ads, or track you. You can delete your account and everything in it from the app at any time.
+
+Sign in with your email, Apple, Google, or Facebook.
+
+Available in English and Spanish.
+
+Ciudadano Vigilante does not replace emergency services. If you’re in danger, call 911.
+
+## Keywords (máx. 100)
+
+panic,button,safety,neighborhood,watch,emergency,alert,family,security,community,crime,sos,location
+
+## What’s New (5.1)
+
+Ciudadano Vigilante is now available in English. The app, emails, and notifications follow your iPhone’s language.
+
+## Novedades (5.1, español)
+
+Ahora también en inglés: la app, los correos y las notificaciones siguen el idioma de tu iPhone.

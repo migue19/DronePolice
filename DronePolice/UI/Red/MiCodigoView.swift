@@ -52,7 +52,7 @@ struct MiCodigoView: View {
                     VStack(spacing: 14) {
                         Text(codigo).font(.system(.callout, design: .monospaced)).foregroundStyle(Color.marino)
                             .textSelection(.enabled)
-                        ShareLink(item: "Agrégame a tu red en Ciudadano Vigilante con mi código: \(codigo)") {
+                        ShareLink(item: String(localized: "Agrégame a tu red en Ciudadano Vigilante con mi código: \(codigo)")) {
                             Label("Compartir código", systemImage: "square.and.arrow.up")
                         }
                         .buttonStyle(OutlineButtonStyle())

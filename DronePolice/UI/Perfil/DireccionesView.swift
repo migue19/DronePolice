@@ -52,7 +52,7 @@ struct DireccionesView: View {
             .task { if model.direcciones == nil { await model.cargar() } }
             .sheet(item: $editando) { d in
                 DireccionFormView(direccion: d) {
-                    model.banner = Banner(kind: .exito, text: d.esNueva ? "Dirección agregada." : "Dirección actualizada.")
+                    model.banner = Banner(kind: .exito, text: d.esNueva ? String(localized: "Dirección agregada.") : String(localized: "Dirección actualizada."))
                     Task { await model.cargar() }
                 }
             }
@@ -118,8 +118,8 @@ struct DireccionesView: View {
 
     static func icono(_ nombre: String) -> String {
         let n = nombre.lowercased()
-        if n.contains("trabajo") || n.contains("oficina") { return "briefcase.fill" }
-        if n.contains("escuela") { return "graduationcap.fill" }
+        if ["trabajo", "oficina", "work", "office"].contains(where: n.contains) { return "briefcase.fill" }
+        if ["escuela", "school"].contains(where: n.contains) { return "graduationcap.fill" }
         return "house.fill"
     }
 }

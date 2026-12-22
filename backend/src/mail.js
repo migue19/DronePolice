@@ -20,22 +20,35 @@ export function createMailer(env = process.env) {
 const escape = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /** Correo con el código de 6 dígitos. */
-export function correoVerificacion({ nombre, codigo }) {
-  const saludo = nombre ? `Hola, ${nombre}:` : 'Hola:';
+export function correoVerificacion({ nombre, codigo, idioma = 'es' }) {
+  const t = idioma === 'en' ? {
+    saludo: nombre ? `Hi ${nombre},` : 'Hi,',
+    asunto: `${codigo} is your Ciudadano Vigilante code`,
+    intro: 'Your code to confirm your email in Ciudadano Vigilante is:',
+    introHtml: 'This is your code to confirm your email:',
+    vence: 'Enter it in the app. It expires in 30 minutes.',
+    ignora: 'If you didn’t create an account, ignore this message.',
+  } : {
+    saludo: nombre ? `Hola, ${nombre}:` : 'Hola:',
+    asunto: `${codigo} es tu código de Ciudadano Vigilante`,
+    intro: 'Tu código para confirmar tu correo en Ciudadano Vigilante es:',
+    introHtml: 'Este es tu código para confirmar tu correo:',
+    vence: 'Escríbelo en la app. Vence en 30 minutos.',
+    ignora: 'Si no creaste una cuenta, ignora este mensaje.',
+  };
   return {
-    subject: `${codigo} es tu código de Ciudadano Vigilante`,
-    text: `${saludo}\n\nTu código para confirmar tu correo en Ciudadano Vigilante es: ${codigo}\n\n` +
-      'Escríbelo en la app. Vence en 30 minutos.\n\nSi no creaste una cuenta, ignora este mensaje.',
-    html: `<!doctype html><html lang="es"><body style="margin:0;background:#E8ECF2;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1C2B4A">
+    subject: t.asunto,
+    text: `${t.saludo}\n\n${t.intro} ${codigo}\n\n${t.vence}\n\n${t.ignora}`,
+    html: `<!doctype html><html lang="${idioma}"><body style="margin:0;background:#E8ECF2;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1C2B4A">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#fff;border-radius:16px;overflow:hidden">
 <tr><td style="background:#1C2B4A;padding:20px 24px;color:#fff;font-size:20px;font-weight:800">Ciudadano <span style="font-weight:500">Vigilante</span></td></tr>
 <tr><td style="padding:28px 24px">
-<p style="margin:0 0 12px;font-size:16px">${escape(saludo)}</p>
-<p style="margin:0 0 20px;font-size:16px;line-height:1.5">Este es tu código para confirmar tu correo:</p>
+<p style="margin:0 0 12px;font-size:16px">${escape(t.saludo)}</p>
+<p style="margin:0 0 20px;font-size:16px;line-height:1.5">${t.introHtml}</p>
 <p style="margin:0 0 20px;font-size:36px;font-weight:800;letter-spacing:8px;text-align:center">${escape(codigo)}</p>
-<p style="margin:0 0 8px;font-size:14px;color:#5B6578">Escríbelo en la app. Vence en 30 minutos.</p>
-<p style="margin:0;font-size:14px;color:#5B6578">Si no creaste una cuenta, ignora este mensaje.</p>
+<p style="margin:0 0 8px;font-size:14px;color:#5B6578">${t.vence}</p>
+<p style="margin:0;font-size:14px;color:#5B6578">${t.ignora}</p>
 </td></tr></table></td></tr></table></body></html>`,
   };
 }

@@ -12,8 +12,8 @@ enum TipoMiembro: Int, CaseIterable, Identifiable {
     case vecino = 2
 
     var id: Int { rawValue }
-    var plural: String { self == .familiar ? "Familiares" : "Vecinos" }
-    var singular: String { self == .familiar ? "familiar" : "vecino" }
+    var plural: String { self == .familiar ? String(localized: "Familiares") : String(localized: "Vecinos") }
+    var singular: String { self == .familiar ? String(localized: "familiar") : String(localized: "vecino") }
     var path: String { self == .familiar ? Path.MIEMBROSFAMILIARES : Path.MIEMBROSVECINOS }
 }
 
@@ -28,7 +28,7 @@ private struct Vacio: Decodable {}
 
 enum RedError: LocalizedError {
     case codigoInvalido
-    var errorDescription: String? { "Ese no es un código de Ciudadano Vigilante. Debe empezar con DP-." }
+    var errorDescription: String? { String(localized: "Ese no es un código de Ciudadano Vigilante. Debe empezar con DP-.") }
 }
 
 @MainActor

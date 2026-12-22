@@ -11,8 +11,8 @@ import CoreLocation
 
 struct UbicacionPickerView: View {
     let inicial: CLLocationCoordinate2D?
-    var titulo = "¿Dónde lo viste?"
-    var ayuda = "Mueve el mapa hasta que el pin quede donde viste al sospechoso."
+    var titulo: LocalizedStringKey = "¿Dónde lo viste?"
+    var ayuda: LocalizedStringKey = "Mueve el mapa hasta que el pin quede donde viste al sospechoso."
     let onConfirmar: (CLLocationCoordinate2D) -> Void
 
     @Environment(\.dismiss) private var dismiss

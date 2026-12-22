@@ -17,9 +17,9 @@ enum UbicacionError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .sinPermiso:
-            return "Activa la ubicación de Ciudadano Vigilante en Ajustes. Sin ella no podemos decirle a tu red dónde estás."
+            return String(localized: "Activa la ubicación de Ciudadano Vigilante en Ajustes. Sin ella no podemos decirle a tu red dónde estás.")
         case .sinSenal:
-            return "No pudimos obtener tu ubicación. Revisa que tengas señal o sal a un lugar abierto e intenta de nuevo."
+            return String(localized: "No pudimos obtener tu ubicación. Revisa que tengas señal o sal a un lugar abierto e intenta de nuevo.")
         }
     }
 }

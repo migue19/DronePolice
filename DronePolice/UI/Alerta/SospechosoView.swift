@@ -26,7 +26,7 @@ final class SospechosoViewModel {
             foto = nil
             comentario = ""
             lugar = nil
-            banner = Banner(kind: .exito, text: "Reporte enviado a tu red.")
+            banner = Banner(kind: .exito, text: String(localized: "Reporte enviado a tu red."))
         } catch UbicacionError.sinPermiso {
             pedirAjustes = true
         } catch {
@@ -100,7 +100,7 @@ struct SospechosoView: View {
         Button {
             escribiendo = false
             if CameraPicker.disponible { mostrarCamara = true }
-            else { model.banner = Banner(kind: .error, text: "Este dispositivo no tiene cámara.") }
+            else { model.banner = Banner(kind: .error, text: String(localized: "Este dispositivo no tiene cámara.")) }
         } label: {
             ZStack {
                 if let foto = model.foto {
@@ -150,9 +150,9 @@ struct SospechosoView: View {
     }
 
     @ViewBuilder
-    private func seccion(_ titulo: String, @ViewBuilder content: () -> some View) -> some View {
+    private func seccion(_ titulo: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(titulo.uppercased()).font(.brand(13, .semibold)).tracking(0.6).foregroundStyle(Color.tinta2)
+            Text(titulo).textCase(.uppercase).font(.brand(13, .semibold)).tracking(0.6).foregroundStyle(Color.tinta2)
             content()
         }
     }

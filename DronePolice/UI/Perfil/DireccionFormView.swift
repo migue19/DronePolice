@@ -93,7 +93,7 @@ struct DireccionFormView: View {
         }
     }
 
-    private func campo(_ titulo: String, _ texto: Binding<String>, teclado: UIKeyboardType = .default,
+    private func campo(_ titulo: LocalizedStringKey, _ texto: Binding<String>, teclado: UIKeyboardType = .default,
                        capitalizacion: TextInputAutocapitalization = .words) -> some View {
         TextField(titulo, text: texto)
             .font(.brand(16))
