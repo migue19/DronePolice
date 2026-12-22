@@ -299,6 +299,13 @@ test('direcciones: alta, lista, edición, baja y aislamiento', { skip }, async (
   assert.equal(edit.body.estatus, 1);
   assert.equal((await call('/obtenerDireccion', loc, ana.auth)).body.direccion[0].calle, 'Juárez');
 
+  // Estados Unidos: sin colonia y con ids de estado desde 101.
+  const eeuu = { ...direccion, identificador: 'Work', colonia: '', municipio: 'Houston', estadoId: 145, cp: '77002', pais: 'Estados Unidos' };
+  assert.equal((await call('/agregarDireccion', { ...loc, direccion: eeuu }, ana.auth)).body.estatus, 1);
+  const work = (await call('/obtenerDireccion', loc, ana.auth)).body.direccion[1];
+  assert.deepEqual([work.estadoId, work.pais, work.colonia], [145, 'Estados Unidos', '']);
+  await call('/actualizarDireccion', { ...loc, direccion: { direccionid: work.direccionid }, eliminar: true }, ana.auth);
+
   const ajena = await call('/actualizarDireccion', { ...loc, direccion: { direccionid: d.direccionid }, eliminar: true }, beto.auth);
   assert.equal(ajena.body.estatus, 0);
   assert.deepEqual((await call('/obtenerDireccion', loc, beto.auth)).body.direccion, []);

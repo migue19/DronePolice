@@ -44,23 +44,24 @@ struct DireccionFormView: View {
                 }
 
                 Section("Dirección") {
+                    Picker("País", selection: $d.paisCatalogo) {
+                        ForEach(PaisDireccion.allCases) { Text($0.titulo).tag($0) }
+                    }
+                    .font(.brand(16))
                     campo("Calle", $d.calle)
                     HStack {
                         campo("No. exterior", $d.noExt)
                         Divider()
                         campo("No. interior (opcional)", $d.noInt)
                     }
-                    campo("Colonia", $d.colonia)
-                    campo("Municipio o alcaldía", $d.municipio)
+                    campo(d.paisCatalogo == .mexico ? "Colonia" : "Colonia (opcional)", $d.colonia)
+                    campo(d.paisCatalogo == .mexico ? "Municipio o alcaldía" : "Ciudad", $d.municipio)
                     Picker("Estado", selection: $d.estadoId) {
                         Text("Elige…").tag(Int?.none)
-                        ForEach(Array(CatalogoEstados.nombres.enumerated()), id: \.offset) { i, nombre in
-                            Text(nombre).tag(Int?.some(i + 1))
-                        }
+                        ForEach(CatalogoEstados.estados(de: d.paisCatalogo)) { Text($0.nombre).tag(Int?.some($0.id)) }
                     }
                     .font(.brand(16))
                     campo("Código postal", $d.cp, teclado: .numberPad)
-                    campo("País", $d.pais)
                 }
 
                 Section {

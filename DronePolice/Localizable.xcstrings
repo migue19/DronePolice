@@ -596,6 +596,23 @@
         }
       }
     },
+    "Ciudad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "City"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciudad"
+          }
+        }
+      }
+    },
     "Ciudadano Vigilante": {
       "extractionState": "manual",
       "localizations": {
@@ -660,6 +677,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Colonia"
+          }
+        }
+      }
+    },
+    "Colonia (opcional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neighborhood (optional)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colonia (opcional)"
           }
         }
       }
@@ -1361,6 +1395,23 @@
         }
       }
     },
+    "Estados Unidos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "United States"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estados Unidos"
+          }
+        }
+      }
+    },
     "Este dispositivo no tiene cámara": {
       "extractionState": "manual",
       "localizations": {
@@ -1799,6 +1850,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Municipio o alcaldía"
+          }
+        }
+      }
+    },
+    "México": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mexico"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "México"
           }
         }
       }
@@ -2870,6 +2938,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "calle"
+          }
+        }
+      }
+    },
+    "ciudad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "city"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ciudad"
           }
         }
       }

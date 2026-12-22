@@ -20,7 +20,7 @@ struct DireccionUsuario: Codable, Identifiable, Hashable {
     var municipio = ""
     var estadoId: Int?
     var cp = ""
-    var pais = "México"
+    var pais = PaisDireccion.local.rawValue
     var latitud: Double?
     var longitud: Double?
 
@@ -32,9 +32,19 @@ struct DireccionUsuario: Codable, Identifiable, Hashable {
         return CLLocationCoordinate2D(latitude: latitud, longitude: longitud)
     }
 
-    /// "Av. Juárez 120, Centro"
+    /// Cambiarlo borra el estado, que pertenece al otro país.
+    var paisCatalogo: PaisDireccion {
+        get { (estadoId ?? 0) > 100 ? .estadosUnidos : PaisDireccion(rawValue: pais) ?? .mexico }
+        set {
+            guard newValue != paisCatalogo else { return }
+            pais = newValue.rawValue
+            estadoId = nil
+        }
+    }
+
+    /// "Av. Juárez 120, Centro, Puebla" o, en Estados Unidos, "983 Bagby St, Downtown, Houston".
     var resumen: String {
-        let calleNum = [calle, noExt].filter { !$0.isEmpty }.joined(separator: " ")
+        let calleNum = (paisCatalogo == .mexico ? [calle, noExt] : [noExt, calle]).filter { !$0.isEmpty }.joined(separator: " ")
         return [calleNum, colonia, municipio].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
@@ -64,35 +74,70 @@ struct DireccionUsuario: Codable, Identifiable, Hashable {
     }
 }
 
-/// Catálogo de entidades federativas; mismo orden e ids que `backend/src/estados.js`.
+/// Países con catálogo de estados. En el backend se guarda el nombre en español (`pais`).
+enum PaisDireccion: String, CaseIterable, Identifiable {
+    case mexico = "México"
+    case estadosUnidos = "Estados Unidos"
+
+    var id: Self { self }
+    var titulo: String { self == .mexico ? String(localized: "México") : String(localized: "Estados Unidos") }
+
+    /// El del teléfono, para direcciones nuevas.
+    static var local: PaisDireccion { Locale.current.region == .unitedStates ? .estadosUnidos : .mexico }
+}
+
+struct EstadoCatalogo: Identifiable, Hashable {
+    let id: Int
+    let nombre: String
+    let abreviatura: String
+}
+
+/// Estados de México (ids 1 a 32, mismo orden que `backend/src/estados.js`) y de Estados Unidos (desde 101).
+/// Los ids se guardan en el backend: no cambiar el orden, sólo agregar al final.
 enum CatalogoEstados {
-    static let nombres = [
-        "Aguascalientes", "Baja California", "Baja California Sur", "Campeche",
-        "Coahuila", "Colima", "Chiapas", "Chihuahua", "Ciudad de México", "Durango",
-        "Guanajuato", "Guerrero", "Hidalgo", "Jalisco", "Estado de México",
-        "Michoacán", "Morelos", "Nayarit", "Nuevo León", "Oaxaca", "Puebla",
-        "Querétaro", "Quintana Roo", "San Luis Potosí", "Sinaloa", "Sonora",
-        "Tabasco", "Tamaulipas", "Tlaxcala", "Veracruz", "Yucatán", "Zacatecas",
-    ]
-    static func nombre(_ id: Int?) -> String? {
-        guard let id, id >= 1, id <= nombres.count else { return nil }
-        return nombres[id - 1]
+    static let mexico = lista(desde: 1, [
+        ("Aguascalientes", "Ags."), ("Baja California", "B.C."), ("Baja California Sur", "B.C.S."), ("Campeche", "Camp."),
+        ("Coahuila", "Coah."), ("Colima", "Col."), ("Chiapas", "Chis."), ("Chihuahua", "Chih."),
+        ("Ciudad de México", "CDMX"), ("Durango", "Dgo."), ("Guanajuato", "Gto."), ("Guerrero", "Gro."),
+        ("Hidalgo", "Hgo."), ("Jalisco", "Jal."), ("Estado de México", "Méx."), ("Michoacán", "Mich."),
+        ("Morelos", "Mor."), ("Nayarit", "Nay."), ("Nuevo León", "N.L."), ("Oaxaca", "Oax."), ("Puebla", "Pue."),
+        ("Querétaro", "Qro."), ("Quintana Roo", "Q.R."), ("San Luis Potosí", "S.L.P."), ("Sinaloa", "Sin."),
+        ("Sonora", "Son."), ("Tabasco", "Tab."), ("Tamaulipas", "Tamps."), ("Tlaxcala", "Tlax."), ("Veracruz", "Ver."),
+        ("Yucatán", "Yuc."), ("Zacatecas", "Zac."),
+    ])
+
+    static let estadosUnidos = lista(desde: 101, [
+        ("Alabama", "AL"), ("Alaska", "AK"), ("Arizona", "AZ"), ("Arkansas", "AR"), ("California", "CA"),
+        ("Colorado", "CO"), ("Connecticut", "CT"), ("Delaware", "DE"), ("District of Columbia", "DC"), ("Florida", "FL"),
+        ("Georgia", "GA"), ("Hawaii", "HI"), ("Idaho", "ID"), ("Illinois", "IL"), ("Indiana", "IN"), ("Iowa", "IA"),
+        ("Kansas", "KS"), ("Kentucky", "KY"), ("Louisiana", "LA"), ("Maine", "ME"), ("Maryland", "MD"),
+        ("Massachusetts", "MA"), ("Michigan", "MI"), ("Minnesota", "MN"), ("Mississippi", "MS"), ("Missouri", "MO"),
+        ("Montana", "MT"), ("Nebraska", "NE"), ("Nevada", "NV"), ("New Hampshire", "NH"), ("New Jersey", "NJ"),
+        ("New Mexico", "NM"), ("New York", "NY"), ("North Carolina", "NC"), ("North Dakota", "ND"), ("Ohio", "OH"),
+        ("Oklahoma", "OK"), ("Oregon", "OR"), ("Pennsylvania", "PA"), ("Puerto Rico", "PR"), ("Rhode Island", "RI"),
+        ("South Carolina", "SC"), ("South Dakota", "SD"), ("Tennessee", "TN"), ("Texas", "TX"), ("Utah", "UT"),
+        ("Vermont", "VT"), ("Virginia", "VA"), ("Washington", "WA"), ("West Virginia", "WV"), ("Wisconsin", "WI"),
+        ("Wyoming", "WY"),
+    ])
+
+    static func estados(de pais: PaisDireccion) -> [EstadoCatalogo] { pais == .mexico ? mexico : estadosUnidos }
+
+    /// Busca el estado que devuelve el geocodificador: "Pue.", "CDMX", "Puebla", "TX"…
+    static func id(paraNombre texto: String?, en pais: PaisDireccion) -> Int? {
+        let buscado = normalizar(texto ?? "")
+        guard !buscado.isEmpty else { return nil }
+        let alias = ["mexicocity": "ciudaddemexico", "stateofmexico": "estadodemexico", "mexico": "estadodemexico", "qroo": "quintanaroo"]
+        let b = pais == .mexico ? alias[buscado] ?? buscado : buscado
+        return estados(de: pais).first { normalizar($0.nombre) == b || normalizar($0.abreviatura) == b }?.id
     }
-    /// Busca el estado que devuelve el geocodificador ("CDMX", "Méx.", "Puebla"…).
-    static func id(paraNombre texto: String?) -> Int? {
-        guard let texto, !texto.isEmpty else { return nil }
-        let t = texto.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
-        let alias = ["cdmx": "Ciudad de México", "mexico city": "Ciudad de México", "méx.": "Estado de México",
-                     "mex.": "Estado de México", "state of mexico": "Estado de México", "mexico": "Estado de México"]
-        let buscado = alias[t.lowercased()] ?? texto
-        let b = buscado.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
-        if let i = nombres.firstIndex(where: { $0.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil) == b }) {
-            return i + 1
-        }
-        if let i = nombres.firstIndex(where: { b.contains($0.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)) }) {
-            return i + 1
-        }
-        return nil
+
+    /// Sólo letras, sin acentos ni mayúsculas: "Q. Roo" → "qroo".
+    private static func normalizar(_ texto: String) -> String {
+        texto.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).filter(\.isLetter).lowercased()
+    }
+
+    private static func lista(desde primero: Int, _ datos: [(String, String)]) -> [EstadoCatalogo] {
+        datos.enumerated().map { EstadoCatalogo(id: primero + $0.offset, nombre: $0.element.0, abreviatura: $0.element.1) }
     }
 }
 
@@ -126,8 +171,8 @@ final class PerfilService {
         var faltan: [String] = []
         if d.identificador.trimmed.isEmpty { faltan.append(String(localized: "nombre")) }
         if d.calle.trimmed.isEmpty { faltan.append(String(localized: "calle")) }
-        if d.colonia.trimmed.isEmpty { faltan.append(String(localized: "colonia")) }
-        if d.municipio.trimmed.isEmpty { faltan.append(String(localized: "municipio")) }
+        if d.paisCatalogo == .mexico, d.colonia.trimmed.isEmpty { faltan.append(String(localized: "colonia")) }
+        if d.municipio.trimmed.isEmpty { faltan.append(d.paisCatalogo == .mexico ? String(localized: "municipio") : String(localized: "ciudad")) }
         if d.estadoId == nil { faltan.append(String(localized: "estado")) }
         if d.cp.trimmed.isEmpty { faltan.append(String(localized: "código postal")) }
         guard faltan.isEmpty else { throw PerfilError.faltan(faltan.joined(separator: ", ")) }
@@ -163,8 +208,15 @@ final class PerfilService {
         if let v = p.subLocality { d.colonia = v }
         if let v = p.locality ?? p.subAdministrativeArea { d.municipio = v }
         if let v = p.postalCode { d.cp = v }
-        if let v = p.country { d.pais = v }
-        if let id = CatalogoEstados.id(paraNombre: p.administrativeArea) { d.estadoId = id }
+        let pais: PaisDireccion? = switch p.isoCountryCode {
+        case "MX": .mexico
+        case "US": .estadosUnidos
+        default: nil
+        }
+        if let pais {
+            d.paisCatalogo = pais
+            if let id = CatalogoEstados.id(paraNombre: p.administrativeArea, en: pais) { d.estadoId = id }
+        }
         return d
     }
 }

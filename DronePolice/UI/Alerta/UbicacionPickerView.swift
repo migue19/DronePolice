@@ -65,9 +65,10 @@ private struct GoogleMapPicker: UIViewRepresentable {
     @Binding var centro: CLLocationCoordinate2D?
 
     func makeUIView(context: Context) -> GMSMapView {
-        // Sin ubicación se muestra todo México.
+        // Sin ubicación se muestra todo el país del teléfono.
         let camera = inicial.map { GMSCameraPosition(target: $0, zoom: 17) }
-            ?? GMSCameraPosition(latitude: 23.6, longitude: -102.5, zoom: 4)
+            ?? (PaisDireccion.local == .mexico ? GMSCameraPosition(latitude: 23.6, longitude: -102.5, zoom: 4)
+                                               : GMSCameraPosition(latitude: 39.5, longitude: -98.4, zoom: 3))
         let options = GMSMapViewOptions()
         options.camera = camera
         let map = GMSMapView(options: options)

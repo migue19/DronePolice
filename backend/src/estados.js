@@ -1,4 +1,5 @@
 // Catálogo de entidades federativas (claves INEGI).
+// La app 5.1 también guarda estados de Estados Unidos con ids desde 101 (ver CatalogoEstados en PerfilService.swift).
 export const ESTADOS = [
   'Aguascalientes', 'Baja California', 'Baja California Sur', 'Campeche',
   'Coahuila', 'Colima', 'Chiapas', 'Chihuahua', 'Ciudad de México', 'Durango',
